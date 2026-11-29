@@ -103,7 +103,7 @@
   `useMutation`, `ui/` forms/dialogs).
 - Arabic-first UI: `dir="rtl"` on the document root, `dir="ltr"` on codes, ids, and official numbers.
 
-## Canonical permissions (25)
+## Canonical permissions (26)
 
 Must match the external API's `InstitutionalDiwan.Domain/Common/Permissions.cs` exactly. Front-end
 source of truth: `src/shared/config/permissions.ts`.
@@ -134,6 +134,7 @@ source of truth: `src/shared/config/permissions.ts`.
 | `DECISION_MANAGE` | Issue a decision, attach its copy, and cancel a mistaken entry (seeded for admin and the standard diwan operator) |
 | `DRIVE_USE` | Drive file module (Module 11 «الملفات», backend live; front-end Phases 0–6): personal/shared spaces, folders, files, versions, sharing, trash, and OnlyOffice edit/view config (seeded for admin and user) |
 | `DRIVE_MANAGE` | Drive administration: default quotas and file-size limits, any space, permanent trash deletion (seeded for admin only) |
+| `SYSTEM_TRANSFER_MANAGE` | Export the institution settings package and provision a new installation from it; import is allowed only into an unused installation and needs a system-scope caller (seeded for the superadmin account) |
 
 ## Live Backend Endpoints (external `InstitutionalDiwan.Server`)
 
@@ -355,7 +356,15 @@ type AuditIntegrityCheckResponse = {
 `POST`, `PUT /{departmentId}`, `PUT /{departmentId}/parent`,
 `DELETE /{departmentId}`, `POST /{departmentId}/activate` — `DEPARTMENT_MANAGE`.
 
-Notable codes: `Department.CyclicHierarchy`, `Department.HasActiveChildren`.
+`DELETE /api/departments/{departmentId}` deactivates (a soft delete; active children block it with
+`Department.HasActiveChildren`). `DELETE /api/departments/{departmentId}/permanent` removes the row
+for good and is accepted only when nothing is linked: not the Central Diwan or archive diwan
+(`Department.CentralDiwanProtected` / `Department.ArchiveDiwanProtected`), no child department of
+any state (`Department.HasChildren`), and no employee, document, register line, record form/value,
+movement, decision, notification or user scope pointing at it (`Department.InUse`) — all 409.
+
+Notable codes: `Department.CyclicHierarchy`, `Department.HasActiveChildren`, `Department.HasChildren`,
+`Department.InUse`.
 
 ### Institution settings — `/api/institution-settings`
 
@@ -373,6 +382,21 @@ doubles as the cache version). `PUT /api/institution-settings/logo` (`DEPARTMENT
 field `file`) stores or replaces the logo and returns the settings; `DELETE /api/institution-settings/logo` removes it.
 Only PNG, JPEG, WebP and plain SVG up to 1 MB are accepted, judged from the bytes, not the file name or
 `Content-Type`. Errors (400): `InstitutionSetting.LogoEmpty`, `LogoTooLarge`, `LogoTypeNotAllowed`.
+
+### System transfer — `/api/system-transfer`
+
+`GET /api/system-transfer/export?sections=...` — `SYSTEM_TRANSFER_MANAGE`. Downloads the
+installation's configuration as a JSON attachment (`institution-settings-YYYYMMDD-HHmm.json`) with
+`format: "institutionaldiwan.settings"` and `version: 1`. Sections: `settings` (incl. Drive defaults),
+`lookups` (every supported catalog with ids, labels, active/default), `departments` (by `code`),
+`employees`, `roles` (+permission codes), `users` (+role codes and temporal department scopes) and
+`uiLabels`. `sections` is optional and comma-separated; the default is every section the caller may
+read, while `uiLabels` is available only to the seeded `superadmin` account (403
+`SystemTransfer.UiLabelsNotPermitted` otherwise). An unknown name is 400
+`SystemTransfer.SectionUnknown`, and a missing settings row is 409
+`SystemTransfer.InstitutionSettingMissing`. The file never carries the logo, a password or hash, a
+session token or a local path. `preview` and `import` are not implemented yet — the front end must not
+call them.
 
 ### Branding — `/api/branding` (anonymous)
 
@@ -543,7 +567,7 @@ exposes full contact data, role permissions, or management rights:
 
 ### Roles & permissions — `/api/roles`, `/api/permissions`
 
-`GET /api/permissions` — `ROLE_MANAGE`. Returns the flat 23-code catalog with `code`, `nameAr`,
+`GET /api/permissions` — `ROLE_MANAGE`. Returns the flat 26-code catalog with `code`, `nameAr`,
 `nameEn`, `moduleName`, and `description`; the SPA groups it by `moduleName` through
 `permissionModuleLabel`.
 Roles: `GET /api/roles` (plain array), `GET /api/roles/{id}`, `POST /api/roles`

@@ -113,14 +113,14 @@ ships light and dark themes from one token file — see the non-negotiable secti
   `isValid: false` when the chain is broken — read the body, do not treat it as a transport error.
 - **Permissions are exact strings.** The codes in `src/shared/config/permissions.ts` must match
   the API's `InstitutionalDiwan.Domain/Common/Permissions.cs` exactly (the API is a separate
-  project). There are **25** of them:
+  project). There are **26** of them:
   `DOCUMENT_VIEW`, `DOCUMENT_CREATE`, `DOCUMENT_EDIT`, `DOCUMENT_DELETE`, `DOCUMENT_APPROVE`,
   `DOCUMENT_ARCHIVE`,
   `NUMBERING_VIEW`, `NUMBERING_MANAGE`, `DEPARTMENT_MANAGE`, `ROLE_MANAGE`, `USER_MANAGE`,
   `EMPLOYEE_MANAGE`, `ACCESS_GRANT_MANAGE`, `REPORT_VIEW`, `LOOKUP_MANAGE`,
   `AUDIT_VIEW`, `AUDIT_MANAGE`, `SYSTEM_ERRORS_VIEW`, `PERSON_VIEW`, `PERSON_MANAGE`,
   `DEPARTMENT_RECORD_VIEW_ALL`, `DEPARTMENT_RECORD_CORRECT`, `DECISION_MANAGE`, `DRIVE_USE`,
-  `DRIVE_MANAGE`.
+  `DRIVE_MANAGE`, `SYSTEM_TRANSFER_MANAGE`.
 - **Do not invent backend routes.** Live vs pending modules are listed in `knowledge.md`. Never call
   Modules 08 / 10 until those APIs exist.
 - **No deep imports, no `any`.** `npm run build` runs `tsc -b` — it must pass with no errors,

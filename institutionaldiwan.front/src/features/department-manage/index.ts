@@ -7,6 +7,7 @@ export {
   useCreateDepartmentMutation,
   useUpdateDepartmentMutation,
   useSetDepartmentActiveMutation,
+  usePermanentlyDeleteDepartmentMutation,
 } from './api/departmentMutations'
 export { DepartmentFormDialog } from './ui/DepartmentFormDialog'
 export type { DepartmentFormTarget } from './ui/DepartmentFormDialog'

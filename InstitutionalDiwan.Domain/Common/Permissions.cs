@@ -38,6 +38,9 @@ public static class Permissions
     /// <summary>Administer Drive: default quotas and file-size limits, any space, permanent trash deletion.</summary>
     public const string DriveManage = "DRIVE_MANAGE";
 
+    /// <summary>Export the institution configuration and provision a new installation from the package.</summary>
+    public const string SystemTransferManage = "SYSTEM_TRANSFER_MANAGE";
+
     /// <summary>Every known permission — used to register one authorization policy per permission.</summary>
     public static readonly IReadOnlyCollection<string> All = new[]
     {
@@ -45,6 +48,6 @@ public static class Permissions
         NumberingView, NumberingManage, DepartmentManage, RoleManage, UserManage, EmployeeManage,
         AccessGrantManage, ReportView, LookupManage, AuditView, AuditManage, SystemErrorsView,
         PersonView, PersonManage, DepartmentRecordViewAll, DepartmentRecordCorrect,
-        DecisionManage, DriveUse, DriveManage,
+        DecisionManage, DriveUse, DriveManage, SystemTransferManage,
     };
 }

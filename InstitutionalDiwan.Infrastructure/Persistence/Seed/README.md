@@ -4,7 +4,7 @@ Ordered, environment-aware database seeding.
 
 > **Status:** Implemented — three seeding modes (`Everything`, `Standard`, `None`), 33 reference-catalog seeders, the institution-settings singleton, a
 > 15-department demo organization tree (Development/Staging), 28 demo employees attached to that
-> tree (Development/Staging), 23 permissions, system roles with 25 grants, and demo users.
+> tree (Development/Staging), 26 permissions, system roles with 28 grants, and demo users.
 
 ## How it works
 
@@ -32,7 +32,7 @@ Development, Production, etc.
 | 96 | `DepartmentSeeder` | Development, Staging; mode `Everything` | A demo organization tree of 15 departments across four levels: the `CENTRAL_DIWAN` root (reused from Order 95), four directorates, seven departments, and three sections (e.g. `DIR-ADMIN` → `DEP-HR` → `SEC-PAYROLL`), so the departments screen has a realistic hierarchy to display. Idempotent by `Code`. |
 | 97 | `EmployeeSeeder` | Development, Staging; mode `Everything` | 28 demo employees attached by department code — the Central Diwan office, every directorate, department, and section — so a department card can list the people who belong to it. Includes Arabic/English names, employee numbers (`EMP-0001`…), job titles, and a few contact details. Idempotent by `EmployeeNumber`. |
 | 98 | `StandardDepartmentSeeder` | All; mode `Standard` | `INDIVIDUAL_DIWAN` (ديوان الفرد) and `INVESTIGATION_DIWAN` (ديوان التحقيق), directorates under `CENTRAL_DIWAN`. Idempotent by `Code`. |
-| 100 | `PermissionSeeder` | All | Permission catalog — the 25 codes in `Permissions.All`, including `DOCUMENT_ARCHIVE`, `LOOKUP_MANAGE`, `NUMBERING_MANAGE`, `AUDIT_VIEW`, `AUDIT_MANAGE`, `DECISION_MANAGE`, and the Module 11 `DRIVE_USE`/`DRIVE_MANAGE`. |
+| 100 | `PermissionSeeder` | All | Permission catalog — the 26 codes in `Permissions.All`, including `DOCUMENT_ARCHIVE`, `LOOKUP_MANAGE`, `NUMBERING_MANAGE`, `AUDIT_VIEW`, `AUDIT_MANAGE`, `DECISION_MANAGE`, the Module 11 `DRIVE_USE`/`DRIVE_MANAGE`, and `SYSTEM_TRANSFER_MANAGE` (granted to the superadmin role only). |
 | 200 | `RoleSeeder` | All | `ADMIN` / `USER` roles plus their permission grants (ADMIN receives 24 incl. `DRIVE_USE`+`DRIVE_MANAGE`, USER the three document permissions + `DRIVE_USE`; 28 grants total). |
 | 300 | `UserSeeder` | Development, Staging; mode `Everything` | Demo accounts `admin` / `user` (password `12345678`) with role assignments. `admin` belongs to the Central Diwan and `user` to `DEP-HR`. Idempotent by username; existing accounts are never changed. |
 | 305 | `SuperAdminSeeder` | All; modes `Standard`, `None` | Role `SUPER_ADMIN` with every code in `Permissions.All` (re-synced each startup) and the `superadmin` account (system scope, Central Diwan, password from `Seeding:DefaultPassword`). An existing account is never changed. |
@@ -67,6 +67,7 @@ Production requires opting in by adding `SeedingEnvironments.Production` to
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-11-29 | Buffy | `PermissionSeeder` catalog 25 → 26 codes: added `SYSTEM_TRANSFER_MANAGE` (module `ORGANIZATION`); it reaches the `SUPER_ADMIN` role automatically through `Permissions.All`, and `ADMIN` is deliberately left without it (bulk import is a system-scope act). |
 | 2026-11-19 | Qoder | Drive Phase 1 (`plans/module-11-drive-backend.md`): `FileStorageProviderSeeder` adds id 2 `SeaweedFS (Drive)` (S3 type, bucket `drive`; endpoint/keys stay in config); `AuditEntityTypeSeeder` adds rows 20–24 (Drive space/item/version/permission/deletion-request); `NotificationTypeSeeder` adds rows 13–17 with Arabic title/body templates (Drive deletion requested/approved/rejected, permission granted, edit-save failed). |
 | 2026-11-19 | Qoder | Drive Phase 0 (`plans/module-11-drive-backend.md`): `PermissionSeeder` catalog 23 → 25 codes (`DRIVE_USE`, `DRIVE_MANAGE`, module `DRIVE`); `RoleSeeder` grants ADMIN both and USER `DRIVE_USE` (28 grants total). |
 | 2026-11-17 | Qoder | Audit entity types gained `UI label` / «تسمية واجهة» (id 19) for the editable UI terminology (`AuditEntityTypeSeeder`). |

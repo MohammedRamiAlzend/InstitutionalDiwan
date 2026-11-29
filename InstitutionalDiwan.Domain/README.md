@@ -77,6 +77,10 @@ The `.Archiving` group covers Module 07: `SearchNotFound` (NotFound), `SearchNam
 
 The `.Relations` group covers Module 08: `SelfRelation`, `RelationTypeEmpty`, `RelationTypeNotFound`, `ReasonRequired`, `ReasonTooLong`, `NotesTooLong`, and `GraphDepthInvalid` (Validation), `RelationNotFound` (NotFound), and `RelationTypeInactive`, `CycleDetected`, `DuplicateRelation`, and `DocumentCancelled` (Conflict). `DocumentRelation.Remove` validates the removal reason and raises `DocumentRelationRemovedEvent`; `Create` and `DocumentRelationEvent.Record` now enforce the 500-character `Notes` and `Reason` limits.
 
+`Department.HasChildren` and `Department.InUse` (Conflict / 409) guard the permanent delete: a
+department that still has child departments, or that any employee, record or other row references,
+is never removed — it can only be deactivated.
+
 `Department.CentralDiwanProtected` (Conflict / 409) prevents department handlers from reparenting or
 deactivating the currently designated Central Diwan; transfer the designation through institution
 settings first. This cross-aggregate guard uses the settings repository, while reactivation reuses
@@ -373,6 +377,8 @@ them, while listing, relabelling and (de)activation keep working.
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-11-29 | Buffy | Added `Department.HasChildren` / `Department.InUse` (both Conflict) and the `IDepartmentRepository` members `HasChildrenAsync`, `IsInUseAsync` and `Remove`, so a department can be permanently deleted only when nothing points at it. |
+| 2026-11-29 | Buffy | Added `Permissions.SystemTransferManage` (`SYSTEM_TRANSFER_MANAGE`, 26 codes) and the `DomainErrors.SystemTransfer` group (21 codes: package format/version/size, unresolved department/employee/role/permission/lookup references, the pristine-target guard, the `CENTRAL_DIWAN` identity mismatch, protected departments and the last-system-administrator guard) for the institution settings transfer plan, Phases 0–1. |
 | 2026-11-25 | Buffy | `InstitutionSetting` gained `RequireCentralDiwanRouting` (default true) and `SetRequireCentralDiwanRouting`, so the mandatory Central Diwan hub can be switched off without clearing the hub designation. |
 | 2026-11-19 | Qoder | Drive Phase 1 (`plans/module-11-drive-backend.md`): `InstitutionSetting` gained `DriveDefaultQuotaBytes`/`DriveMaxFileSizeBytes`/`DriveAllowedExtensionsCsv` (5 GB / 200 MB defaults) + `UpdateDriveSettings`; `AuditEntityType` 20–24 (Drive space/item/version/permission/deletion-request), `NotificationType` 13–17 (Drive deletion + permission + edit-save), `FileStorageProvider.DriveSeaweedFsId = 2`, and `DomainErrors.Drive.MaxFileSizeInvalid`/`ExtensionsEmpty`/`StorageNotConfigured`. |
 | 2026-11-19 | Qoder | Drive Phase 0 (plan `plans/module-11-drive-backend.md`): added `Entities/Drive/` (7 entities + structural constants), `DomainErrors.Drive`, 7 Drive domain events, `Repositories/IDriveRepositories.cs`, the `Entities.Drive` global using, and permissions `DRIVE_USE`/`DRIVE_MANAGE` (25 codes). |

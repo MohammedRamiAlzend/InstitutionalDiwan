@@ -8,6 +8,7 @@ import {
   Power,
   PowerOff,
   RefreshCw,
+  Trash2,
 } from 'lucide-react'
 import {
   DepartmentBadge,
@@ -45,6 +46,7 @@ interface DepartmentTableProps {
   onCreateChild: (parentDepartmentId: string) => void
   onEdit: (departmentId: string) => void
   onToggleActive: (department: DepartmentResponse) => void
+  onDeletePermanently: (department: DepartmentResponse) => void
 }
 
 /** Flat client-paged grid of every department (same URL search/paging as the tree). */
@@ -58,6 +60,7 @@ export function DepartmentTable({
   onCreateChild,
   onEdit,
   onToggleActive,
+  onDeletePermanently,
 }: DepartmentTableProps) {
   const columns = useMemo<DataTableColumn<DepartmentResponse>[]>(
     () => [
@@ -215,6 +218,13 @@ export function DepartmentTable({
         <Power className="size-4" aria-hidden />
       ),
       onSelect: () => onToggleActive(department),
+    },
+    {
+      id: 'delete-permanently',
+      label: t('department.menu.delete'),
+      icon: <Trash2 className="size-4" aria-hidden />,
+      danger: true,
+      onSelect: () => onDeletePermanently(department),
     },
     { type: 'separator' },
     {

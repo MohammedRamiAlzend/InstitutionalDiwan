@@ -210,6 +210,29 @@ public sealed class DepartmentsController : ControllerBase
         return result.ToActionResult();
     }
 
+    /// <summary>
+    /// Permanently deletes a department that nothing is linked to. It is refused with 409 when the
+    /// department is the designated Central Diwan or archive diwan, still has child departments, or is
+    /// referenced by employees, records or any other row; a department that is only no longer used
+    /// should be deactivated instead.
+    /// </summary>
+    /// <param name="departmentId">Department unique identifier (GUID, route). Example: <c>e7a62f43-9b82-4d01-8c2e-7ab91e506d42</c>.</param>
+    /// <param name="cancellationToken">Request cancellation token (optional).</param>
+    /// <response code="200">The department was deleted.</response>
+    /// <response code="404">No department with that id exists.</response>
+    /// <response code="409">The department is protected, has child departments, or is still referenced.</response>
+    [HttpDelete("{departmentId:guid}/permanent")]
+    [EndpointSummary("Permanently deletes a department that nothing is linked to.")]
+    [EndpointDescription("Permanently deletes a department that nothing is linked to. It is refused with 409 when the department is the designated Central Diwan or archive diwan, still has child departments, or is referenced by employees, records or any other row. Requires the DEPARTMENT_MANAGE permission. Responses: 200 (The department was deleted.), 404 (No department with that id exists.), 409 (The department is protected, has child departments, or is still referenced.)")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> DeletePermanently([Description("Department unique identifier (GUID, route). Example: e7a62f43-9b82-4d01-8c2e-7ab91e506d42.")] Guid departmentId, CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new PermanentlyDeleteDepartmentCommand(departmentId), cancellationToken);
+        return result.ToActionResult();
+    }
+
     /// <summary>Reactivates a previously deactivated department.</summary>
     /// <param name="departmentId">Department unique identifier (GUID, route). Example: <c>e7a62f43-9b82-4d01-8c2e-7ab91e506d42</c>.</param>
     /// <param name="cancellationToken">Request cancellation token (optional).</param>

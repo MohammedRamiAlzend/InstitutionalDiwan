@@ -52,7 +52,7 @@ public sealed class PermissionAuthorizationHandlerTests
     [Fact]
     public void PermissionCodes_AreUniqueAndComplete()
     {
-        Assert.Equal(25, Permissions.All.Count);
+        Assert.Equal(26, Permissions.All.Count);
         Assert.Equal(Permissions.All.Count, Permissions.All.Distinct().Count());
         Assert.Contains(Permissions.UserManage, Permissions.All);
         Assert.Contains(Permissions.DocumentApprove, Permissions.All);
@@ -60,5 +60,6 @@ public sealed class PermissionAuthorizationHandlerTests
         Assert.Contains(Permissions.LookupManage, Permissions.All);
         Assert.Contains(Permissions.AuditView, Permissions.All);
         Assert.Contains(Permissions.AuditManage, Permissions.All);
+        Assert.Contains(Permissions.SystemTransferManage, Permissions.All);
     }
 }

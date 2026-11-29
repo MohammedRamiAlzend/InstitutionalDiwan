@@ -17,8 +17,8 @@ namespace InstitutionalDiwan.Infrastructure.Persistence.Seed;
 /// </summary>
 public sealed class SuperAdminSeeder : ISeeder
 {
-    public const string Username = "superadmin";
-    public const string RoleCode = "SUPER_ADMIN";
+    public const string Username = SeedAccount.SuperAdminUsername;
+    public const string RoleCode = SeedAccount.SuperAdminRoleCode;
 
     public int Order => 305;
 

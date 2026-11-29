@@ -58,6 +58,7 @@ See each subfolder's README for the full design and per-folder status tables.
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-11-29 | Buffy | Phase 3 of `plans/institution-settings-transfer.md`: the `Features/SystemTransfer` slice gained `InitialStateInspector` and the pure `SettingsImportPlanner`, and `Abstractions/Persistence` gained `IInstallationStateReader`. |
 | 2026-11-17 | Qoder | Added the `Features/Ui/UiLabels` slice (get/set/reset UI label replacements with a cache version) for `plans/ui-labels-edit-mode.md`, Phase 0. |
 | 2026-11-13 | Claude | Targets `net11.0`. Dropped the explicit `Microsoft.Extensions.DependencyInjection.Abstractions` and `Microsoft.Extensions.Logging.Abstractions` references, which .NET 11 already provides (NU1510). |
 | 2026-11-11 | Claude | Registered `ArchiveDiwanRouting` for the route to the archive diwan (plan `plans/case-decisions.md`, slice A). |

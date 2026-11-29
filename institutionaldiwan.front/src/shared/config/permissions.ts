@@ -1,6 +1,6 @@
 /**
  * Canonical permission codes — must match the API's
- * `InstitutionalDiwan.Domain/Common/Permissions.cs` exactly (25 codes).
+ * `InstitutionalDiwan.Domain/Common/Permissions.cs` exactly (26 codes).
  */
 export const Permissions = {
   DocumentView: 'DOCUMENT_VIEW',
@@ -33,6 +33,8 @@ export const Permissions = {
   DriveUse: 'DRIVE_USE',
   /** Administer Drive: default quotas and limits, any space, permanent trash deletion. */
   DriveManage: 'DRIVE_MANAGE',
+  /** Export the institution settings package and provision a new installation from it. */
+  SystemTransferManage: 'SYSTEM_TRANSFER_MANAGE',
 } as const
 
 export type PermissionCode = (typeof Permissions)[keyof typeof Permissions]

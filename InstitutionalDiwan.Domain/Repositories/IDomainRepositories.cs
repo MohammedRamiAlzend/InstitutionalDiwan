@@ -10,9 +10,17 @@ public interface IDepartmentRepository
     Task<Department?> GetByIdAsync(Guid departmentId, CancellationToken cancellationToken = default);
     Task<Department?> GetByCodeAsync(string code, CancellationToken cancellationToken = default);
     Task<bool> HasActiveChildrenAsync(Guid departmentId, CancellationToken cancellationToken = default);
+    /// <summary>True when any department, active or not, sits under this one.</summary>
+    Task<bool> HasChildrenAsync(Guid departmentId, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<Department>> ListAllAsync(CancellationToken cancellationToken = default);
     Task<IReadOnlySet<Guid>> GetDescendantIdsAsync(Guid departmentId, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// True when any row in the model references the department (an employee, a document, a register
+    /// line, a user scope, a child department, …), so it must not be permanently deleted.
+    /// </summary>
+    Task<bool> IsInUseAsync(Guid departmentId, CancellationToken cancellationToken = default);
     void Add(Department department);
+    void Remove(Department department);
 }
 
 public interface IDepartmentTypeRepository

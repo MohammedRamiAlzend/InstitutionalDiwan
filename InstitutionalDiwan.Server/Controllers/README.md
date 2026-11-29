@@ -1,6 +1,6 @@
 # Presentation / Controllers
 
-> **Status:** Implemented — forty thin controllers, one per module plus the generic lookups controller and the administrative picker reads.
+> **Status:** Implemented — forty-one thin controllers, one per module plus the generic lookups controller and the administrative picker reads.
 
 ## Purpose
 
@@ -34,12 +34,13 @@ access live here.
 | `SavedSearchesController.cs` | `api/saved-searches` | `DOCUMENT_VIEW`; owner only in the handlers | Module 07: the caller's personal saved archive searches (list, create, replace, delete). |
 | `DocumentRelationsController.cs` | `api/documents/{id}/relations` (`graph`, `events`, `{relationId}`) | `DOCUMENT_VIEW` reads; `DOCUMENT_EDIT` create and remove; per-document access in the handlers | Module 08: a document's links, the relations graph, the permanent relation history, and creating or removing a link. |
 | `InstitutionSettingsController.cs` | `api/institution-settings` | `DEPARTMENT_MANAGE` | Reads and replaces the singleton institution settings (Central Diwan guards); `PUT`/`DELETE /logo` upload (multipart, PNG/JPEG/WebP/SVG up to 1 MB) and remove the institution logo. |
+| `SystemTransferController.cs` | `api/system-transfer` | `SYSTEM_TRANSFER_MANAGE` | Phase 2 of the settings-transfer plan: `GET export?sections=...` returns the version-1 JSON package (`institution-settings-YYYYMMDD-HHmm.json`) of settings + Drive defaults, every lookup catalog, the department tree, employees, roles, accounts with temporal scopes and — for the seeded `superadmin` only — UI labels. Preview/import follow in Phase 4. |
 | `BrandingController.cs` | `api/branding` | anonymous | The public identity for the sign-in page, shell and browser tab: `GET` returns the institution name and logo version; `GET /logo` streams the uploaded logo with an ETag and a sandboxing CSP. |
 | `UiLabelsController.cs` | `api/ui-labels` | any signed-in user reads; `UI_LABELS_MANAGE` policy (the seeded `superadmin` account only) writes | Editable UI terminology: `GET` returns all label replacements + cache version; `PUT {key}` upserts one replacement; `DELETE {key}` restores the built-in default (unknown key = no-op). Writes return the full set. |
 | `UsersController.cs` | `api/users` | `USER_MANAGE` | User CRUD (paged/searchable list), activate/deactivate, assign/revoke roles, `POST {id}/reset-password` (forced change at next sign-in), `POST {id}/department-assignments`, `DELETE {id}/department-assignments/{assignmentId}`, `GET {id}/effective-permissions`. |
 | `RolesController.cs` | `api/roles` | `ROLE_MANAGE` | Role CRUD, activate, grant/revoke permissions. |
 | `PermissionsController.cs` | `api/permissions` | `ROLE_MANAGE` | The permission catalog. |
-| `DepartmentsController.cs` | `api/departments` | `DEPARTMENT_MANAGE` | Department CRUD, tree, reparent, soft delete + activate. |
+| `DepartmentsController.cs` | `api/departments` | `DEPARTMENT_MANAGE` | Department CRUD, tree, reparent, soft delete (`DELETE /{id}`), guarded permanent delete (`DELETE /{id}/permanent`) + activate. |
 | `EmployeesController.cs` | `api/employees` | `EMPLOYEE_MANAGE` | Employee CRUD (paged/searchable/sortable list, optional `departmentId` + `includeSubDepartments` filter), deactivate/activate. |
 | `IdentityOptionsController.cs` | `api/identity-options` | OR of exact policies: departments (`USER_MANAGE`/`EMPLOYEE_MANAGE`/`DEPARTMENT_MANAGE`/`DOCUMENT_VIEW`/`DOCUMENT_CREATE`/`DOCUMENT_EDIT`), roles (`USER_MANAGE`/`ROLE_MANAGE`), employees (`USER_MANAGE`/`DEPARTMENT_MANAGE`/`EMPLOYEE_MANAGE`), users (`USER_MANAGE`/`ACCESS_GRANT_MANAGE`/`DOCUMENT_EDIT`) | Minimal picker reads for administrative and document forms: ids, Arabic labels/usernames, and active flags only — no contact data, roles, or management rights. |
 | `DocumentAccessGrantsController.cs` | `api/documents/{documentId}/access-grants` | `ACCESS_GRANT_MANAGE` | Per-document access grants: list/grant/revoke. |
@@ -192,6 +193,8 @@ plain JSON array.
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-11-29 | Buffy | Added `DELETE /api/departments/{departmentId}/permanent` to `DepartmentsController` (200/404/409 with summary, description and a parameter example). It deletes a department only when nothing is linked; `DELETE /{id}` keeps meaning deactivation. |
+| 2026-11-29 | Buffy | Added `SystemTransferController` (Phase 2 of `plans/institution-settings-transfer.md`): `GET /api/system-transfer/export?sections=...` under `SYSTEM_TRANSFER_MANAGE`, returning the versioned JSON settings package as an attachment; every parameter and response is documented for the OpenAPI test. Controller count is now forty-one. |
 | 2026-11-22 | Buffy | `DriveOnlyOfficeController` gained `GET /api/drive/onlyoffice/readiness` (`DRIVE_USE`): a secret-free readiness probe returning OnlyOffice/storage presence flags and the non-secret URLs (`callbackUrl` included). |
 | 2026-11-19 | Qoder | Added `DriveOnlyOfficeController` (plan `plans/module-11-drive-backend.md` Phase 4): `GET /api/drive/files/{itemId}/edit-config` (`DRIVE_USE`, signed editor config) and `POST /api/drive/onlyoffice/callback` (`[AllowAnonymous]`, HS256 JWT verified in the handler; always HTTP 200 with `error=0/1`). Added the `DriveOnlyOfficeCallbackRequest` contract. Controller count is now forty. |
 | 2026-11-19 | Qoder | Added the seven Module 11 Drive controllers (`DriveSpacesController`, `DriveItemsController`, `DriveFilesController`, `DrivePermissionsController`, `DriveDeletionController`, `DriveTrashController`, `DriveSettingsController`) for plan `plans/module-11-drive-backend.md` Phase 3, with the `Contracts/Drive` request records. `DRIVE_USE` guards the surface; `DRIVE_MANAGE` guards settings and the quota override; Drive roles and review authority stay in the handlers. The file content endpoints serve HTTP Range manually (206 + `Content-Range`). Live-verified on the dev API (port 5028): all metadata routes 200, auth gate 401, validation 400; file binaries await SeaweedFS keys. OnlyOffice routes deferred to Phase 4. |

@@ -46,6 +46,8 @@ public static class DomainErrors
         public static readonly Error CyclicHierarchy = Error.Conflict("Department.CyclicHierarchy", "Cannot move department under one of its own descendants.");
         public static readonly Error InactiveParent = Error.Conflict("Department.InactiveParent", "Cannot move department under an inactive parent department.");
         public static readonly Error HasActiveChildren = Error.Conflict("Department.HasActiveChildren", "Cannot deactivate a department that still has active child departments.");
+        public static readonly Error HasChildren = Error.Conflict("Department.HasChildren", "Cannot permanently delete a department that still has child departments.");
+        public static readonly Error InUse = Error.Conflict("Department.InUse", "Cannot permanently delete a department that employees or records still reference.");
         public static readonly Error ArchiveDiwanProtected = Error.Conflict("Department.ArchiveDiwanProtected", "Cannot deactivate the designated archive diwan department. Choose another archive diwan in institution settings first.");
         public static readonly Error CentralDiwanProtected =Error.Conflict("Department.CentralDiwanProtected", "Cannot reparent or deactivate the designated Central Diwan department. Transfer the Central Diwan through institution settings first.");
         public static readonly Error NotFound = Error.NotFound("Department.NotFound", "The department was not found.");
@@ -463,6 +465,32 @@ public static class DomainErrors
         public static readonly Error AppealNotesTooLong = Error.Validation("Decisions.AppealNotesTooLong", "The appeal notes cannot exceed 2000 characters.");
         public static readonly Error DocumentJoined = Error.Conflict("Decisions.DocumentJoined", "This file was joined into another and cannot take a new separating decision.");
         public static readonly Error JoinTargetInvalid = Error.Conflict("Decisions.JoinTargetInvalid", "The principal file cannot be used: it is missing, is this same file, is archived or canceled, is itself joined into another file, cannot be viewed, or the link would create a cycle. A decision that does not unify files cannot name a principal file.");
+    }
+
+    /// <summary>Export/import of the institution configuration package (settings, lookups, departments, employees, roles, users).</summary>
+    public static class SystemTransfer
+    {
+        public static readonly Error PackageEmpty = Error.Validation("SystemTransfer.PackageEmpty", "The package contains no sections to import.");
+        public static readonly Error PackageTooLarge = Error.Validation("SystemTransfer.PackageTooLarge", "The package exceeds the 5 MB or 20,000-row limit.");
+        public static readonly Error FormatUnknown = Error.Validation("SystemTransfer.FormatUnknown", "The file is not an institution settings package exported by this system.");
+        public static readonly Error VersionUnsupported = Error.Validation("SystemTransfer.VersionUnsupported", "The package version is newer than this installation supports.");
+        public static readonly Error SectionUnknown = Error.Validation("SystemTransfer.SectionUnknown", "The package contains a section this installation does not know.");
+        public static readonly Error DuplicateKey = Error.Validation("SystemTransfer.DuplicateKey", "The same key appears twice in one section.");
+        public static readonly Error TargetNotEmpty = Error.Conflict("SystemTransfer.TargetNotEmpty", "Import is allowed only into an installation that has not been used yet.");
+        public static readonly Error CentralDiwanMismatch = Error.Conflict("SystemTransfer.CentralDiwanMismatch", "The package's Central Diwan must be the seeded CENTRAL_DIWAN department, which is this installation's identity anchor.");
+        public static readonly Error InstitutionSettingMissing = Error.Conflict("SystemTransfer.InstitutionSettingMissing", "Institution settings are missing in the target installation.");
+        public static readonly Error DepartmentUnknown = Error.Validation("SystemTransfer.DepartmentUnknown", "A department referenced by the package does not exist in the package or the target.");
+        public static readonly Error DepartmentParentMissing = Error.Validation("SystemTransfer.DepartmentParentMissing", "A department's parent is named by the package but is not part of it.");
+        public static readonly Error DepartmentCycle = Error.Validation("SystemTransfer.DepartmentCycle", "The package's department tree contains a cycle.");
+        public static readonly Error EmployeeUnknown = Error.Validation("SystemTransfer.EmployeeUnknown", "An employee referenced by the package does not exist in the package.");
+        public static readonly Error RoleUnknown = Error.Validation("SystemTransfer.RoleUnknown", "A role referenced by the package is not defined in the package or the target.");
+        public static readonly Error PermissionUnknown = Error.Validation("SystemTransfer.PermissionUnknown", "A role in the package grants a permission code this installation does not know.");
+        public static readonly Error LookupCatalogUnknown = Error.Validation("SystemTransfer.LookupCatalogUnknown", "The package names a lookup catalog this installation does not support.");
+        public static readonly Error LookupEntryMissing = Error.Validation("SystemTransfer.LookupEntryMissing", "A read-only lookup catalog in the package names an entry that does not exist.");
+        public static readonly Error ProtectedDepartment = Error.Conflict("SystemTransfer.ProtectedDepartment", "An import cannot deactivate the Central Diwan or the archive diwan.");
+        public static readonly Error LastSystemAdministrator = Error.Conflict("SystemTransfer.LastSystemAdministrator", "The import would leave the installation without an active system administrator.");
+        public static readonly Error TemporaryPasswordRequired = Error.Validation("SystemTransfer.TemporaryPasswordRequired", "The package creates accounts, so a temporary password is required for this import.");
+        public static readonly Error UiLabelsNotPermitted = Error.Forbidden("SystemTransfer.UiLabelsNotPermitted", "Only the seeded superadmin account may import UI label replacements.");
     }
 
     public static class Drive

@@ -5,7 +5,9 @@
 > Correspondence/`Documents` (full Module 03 lifecycle) and `ExternalOrganizations`, Organization
 > (`Departments`, `InstitutionSettings`), Numbering (`Registries`, `Numbers`), the whole
 > Movements slice (routing workflow + inbox/outbox), Attachments (Module 06), and Audit (Module 09)
-> are live; Archiving (Module 07) and Relations (Module 08) are live; Notifications is target design. The unbounded list queries are
+> are live; Archiving (Module 07) and Relations (Module 08) are live; SystemTransfer ships the
+> institution-settings package export plus the initial-state guard and the pure import planner;
+> Notifications is target design. The unbounded list queries are
 > server-paged, searchable, sortable, and — for documents — addressable as one department's register.
 
 ## Purpose
@@ -36,13 +38,25 @@ People named on documents who are not system users. See [`Persons/README.md`](Pe
 
 Excel workbook of a table the caller has on screen. See [`Exports/README.md`](Exports/README.md).
 
+### System transfer (cross-module)
+
+Portable institution-settings package: settings + Drive defaults, every reference catalog, the
+organization tree, employees, roles, accounts with temporal scopes, and UI labels. See
+[`SystemTransfer/README.md`](SystemTransfer/README.md).
+
+- **Queries:** `ExportSettingsPackageQuery` ✅ (Phase 2 of `plans/institution-settings-transfer.md`);
+  the preview and import use cases are Phase 4.
+- **Import planning (Phase 3):** `InitialStateInspector` + `IInstallationStateReader` report the
+  target's blockers, and `SettingsImportPlanner` turns a package and a target snapshot into a
+  per-row plan with every guard — no endpoint writes yet.
+
 - **Implemented:** `ListLookupEntriesQuery` ✅, `GetLookupEntryByIdQuery` ✅, `CreateLookupEntryCommand` ✅,
   `RelabelLookupEntryCommand` ✅, `DeactivateLookupEntryCommand` ✅ (rejects an entry that is still
   referenced by another table with `Lookup.EntryInUse`), `ActivateLookupEntryCommand` ✅; see
   [`Lookups/README.md`](Lookups/README.md)
 
 ### Organization (Module 01)
-- **Commands:** `CreateDepartmentCommand` ✅ (creates under an optional active parent; validates the department type exists and is active; rejects duplicate codes with `Department.CodeAlreadyExists`), `UpdateDepartmentCommand` ✅ (renames, moves parent with self/cycle/inactive guards, updates the external-correspondence policy), `MoveDepartmentCommand` ✅ (dedicated reparent with full-subtree cycle validation → `Department.CyclicHierarchy`), `DeleteDepartmentCommand` ✅ (soft delete via `Deactivate`, blocked by `Department.HasActiveChildren`), `ActivateDepartmentCommand` ✅, `UpdateInstitutionSettingsCommand` ✅ (validates the Central Diwan department is an active root of type `CENTRAL_DIWAN`; moving it requires a transfer reason; numbering mode/reset policy checked against their lookups — see [`Organization/InstitutionSettings/README.md`](Organization/InstitutionSettings/README.md))
+- **Commands:** `CreateDepartmentCommand` ✅ (creates under an optional active parent; validates the department type exists and is active; rejects duplicate codes with `Department.CodeAlreadyExists`), `UpdateDepartmentCommand` ✅ (renames, moves parent with self/cycle/inactive guards, updates the external-correspondence policy), `MoveDepartmentCommand` ✅ (dedicated reparent with full-subtree cycle validation → `Department.CyclicHierarchy`), `DeleteDepartmentCommand` ✅ (soft delete via `Deactivate`, blocked by `Department.HasActiveChildren`), `PermanentlyDeleteDepartmentCommand` ✅ (removes a department only when nothing points at it — no child department, no employee or record, and not a designated diwan; 409 `Department.HasChildren` / `Department.InUse`), `ActivateDepartmentCommand` ✅, `UpdateInstitutionSettingsCommand` ✅ (validates the Central Diwan department is an active root of type `CENTRAL_DIWAN`; moving it requires a transfer reason; numbering mode/reset policy checked against their lookups — see [`Organization/InstitutionSettings/README.md`](Organization/InstitutionSettings/README.md))
 - **Queries:** `GetDepartmentTreeQuery` ✅ (root nodes with nested children), `GetDepartmentByIdQuery` ✅, `ListDepartmentsQuery` ✅; `GetInstitutionSettingsQuery` ✅
 
 Department writes protect the department currently designated by institution settings, not every
@@ -54,6 +68,7 @@ deactivating the current hub; otherwise the handlers return `Department.CentralD
 | `Organization/Departments/UpdateDepartmentCommandHandler.cs` | Updates names, manager, notes, and external policy; validates hierarchy changes and prevents assigning the designated hub a non-null parent while allowing root-preserving edits. |
 | `Organization/Departments/MoveDepartmentCommandHandler.cs` | Reparents with parent/activity/cycle checks and designated-hub protection; an unchanged root is a no-op. |
 | `Organization/Departments/DeleteDepartmentCommandHandler.cs` | Deactivates only non-designated departments without active children. |
+| `Organization/Departments/PermanentlyDeleteDepartmentCommandHandler.cs` | Removes the row only when it is not a designated diwan, has no child department, and no row in the model references it; every other case is a 409 with nothing written. |
 | `Organization/Departments/ActivateDepartmentCommandHandler.cs` | Requires an existing active parent before reactivating an inactive child; returns `Department.ParentNotFound` or `Department.InactiveParent` otherwise. |
 
 ### Identity (Module 02)
@@ -173,6 +188,9 @@ registries, per-document grants/movements) still returns a plain collection on p
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-11-29 | Buffy | Added `PermanentlyDeleteDepartmentCommand`: a department leaves the database only when it is not the Central Diwan or the archive diwan, has no child department (active or not), and no other row references it (`Department.HasChildren` / `Department.InUse`, 409). The existing `DeleteDepartmentCommand` stays the soft delete. |
+| 2026-11-29 | Buffy | Phase 3 of `plans/institution-settings-transfer.md`: `InitialStateInspector` (classified tables, snapshot, blockers) and the pure `SettingsImportPlanner` (matching, parents-first order, `update`/`skip`, all guards) live in `SystemTransfer/`; no new query or command yet. |
+| 2026-11-29 | Buffy | Added the `SystemTransfer/` slice (Phase 2 of `plans/institution-settings-transfer.md`): the version-1 `SettingsPackage` contract, `SettingsPackageSerializer` (format/version/size/depth/row guards) and `ExportSettingsPackageQuery`, which reads settings + Drive defaults, all supported lookup catalogs, departments, employees, roles, users with their scopes, and superadmin-only UI labels. |
 | 2026-11-19 | Qoder | Added the `Drive/` slice (Module 11, Phase 2): the full application core for the Google-Drive-like file module — spaces, folders/files, stars, presigned uploads, download/Range, immutable versions + copy-restore, hierarchical permissions, approval-gated deletion, trash/restore/purge, name search, and Drive settings. |
 | 2026-11-17 | Qoder | Added the `Ui/UiLabels` slice (plan `plans/ui-labels-edit-mode.md`, Phase 0): get/set/reset UI label replacements with a cache version; writes are superadmin-only at the host. |
 | 2026-11-11 | Claude | Slice D: a join decision creates a `JoinedInto` link in the same save, and canceling it removes that link. `ListJoinCandidatesQuery` suggests other files; it does not join them. |

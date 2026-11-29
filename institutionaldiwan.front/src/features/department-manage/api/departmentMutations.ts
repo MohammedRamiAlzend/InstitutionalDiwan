@@ -43,6 +43,22 @@ export function useUpdateDepartmentMutation() {
   })
 }
 
+/**
+ * `DELETE /api/departments/{id}/permanent` — removes a department that nothing is linked to. The
+ * server refuses (409) a protected department, one with child departments, or one an employee or a
+ * record still references.
+ */
+export function usePermanentlyDeleteDepartmentMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (departmentId: string): Promise<void> => {
+      await httpClient.delete(`/departments/${departmentId}/permanent`)
+    },
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: departmentKeys.all }),
+  })
+}
+
 /** `DELETE /api/departments/{id}` (deactivate) and `POST /{id}/activate`. */
 export function useSetDepartmentActiveMutation() {
   const queryClient = useQueryClient()

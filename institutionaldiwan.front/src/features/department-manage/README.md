@@ -14,7 +14,7 @@ this feature owns write requests and the create/edit form.
 | `model/types.ts` | Separate create/update request types; update includes parent and nullable manager but not immutable code/type. |
 | `model/schemas.ts` | `departmentFormSchema` and form values with Arabic required-field and length validation. |
 | `model/hierarchy.ts` | `collectDescendantIds` excludes the current department and its descendants from possible parents. |
-| `api/departmentMutations.ts` | Create, update, and active-status mutations, invalidating `departmentKeys.all` after success. |
+| `api/departmentMutations.ts` | Create, update, active-status and permanent-delete mutations, invalidating `departmentKeys.all` after success. |
 | `index.ts` | Public exports for the dialog/target, mutation hooks, and request types. |
 
 ## 3. Conventions / Notes
@@ -34,6 +34,10 @@ this feature owns write requests and the create/edit form.
 - Detail loading uses skeletons; read failures offer retry and prevent edit submission. Supporting
   lookup/department failures and mutation errors render Arabic messages. Successful saves toast and close.
 - `DELETE /api/departments/{id}` means deactivation, not deletion; active children also block it.
+- `DELETE /api/departments/{id}/permanent` really removes the row and the server allows it only when
+  nothing is linked (no child department, no employee, no record, not a designated diwan). The
+  hierarchy widget owns the confirmation; failures surface as `Department.HasChildren` /
+  `Department.InUse` through the shared Arabic catalog.
 
 ## 4. Required Packages
 - `@tanstack/react-query`, `react-hook-form`, `zod`, `@hookform/resolvers`, `sonner`, shared UI primitives.
@@ -48,6 +52,7 @@ this feature owns write requests and the create/edit form.
 | Final browser/build/test verification | Pending main-agent verification. |
 
 ## 6. Change Log
+- 2026-11-29: Added `usePermanentlyDeleteDepartmentMutation` for `DELETE /api/departments/{id}/permanent`, the guarded hard delete of a department that has no employees, records, children or designation. `npm run lint` and `npm run build` pass.
 - 2026-11-18: UI labels Phase 4 (ب2): `DepartmentFormDialog` and its Zod schema resolve all static Arabic through the `department.*` catalog — dialog title/description, field labels (`labelKey`), placeholders/aria, picker labels, checkbox text, manager note, toasts and cancel/submit/retry buttons via `t()` / `<Label>`. English example placeholders stay literal.
 - 2026-11-09: The external correspondence options are hidden while `FEATURES.externalOrganizations` is off.
 - 2026-11-05: Unsent form input is now kept (per user, per form) after an accidental close or cancel and restored with a toast; it is cleared only after a successful submit (`useDraftForm`).

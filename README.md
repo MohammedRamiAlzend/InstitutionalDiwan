@@ -87,11 +87,11 @@ npm run build   # tsc -b && vite build
 npm run lint
 ```
 
-> The front end's architecture, implemented slices, 23 permissions, UI/design contract, and live
+> The front end's architecture, implemented slices, 26 permissions, UI/design contract, and live
 > endpoint catalog are documented in
 > [`institutionaldiwan.front/README.md`](institutionaldiwan.front/README.md),
 > [`AGENTS.md`](institutionaldiwan.front/AGENTS.md), and
-> [`knowledge.md`](institutionaldiwan.front/knowledge.md) (current as of 2026-10-30). The API is an
+> [`knowledge.md`](institutionaldiwan.front/knowledge.md) (current as of 2026-11-29). The API is an
 > external service from that project's point of view.
 
 ## Module status
@@ -143,7 +143,7 @@ browser-verified; Module 07 is implemented (build and lint pass, verified agains
 | `start-drive-services.ps1` | PowerShell helper for Module 11: takes the SeaweedFS and OnlyOffice paths, checks every port first, reuses whatever already answers and starts only what is missing, so no port is taken by force and no second instance is spawned. |
 | `add-endpoint-docs.mjs` | Node script that fills in the OpenAPI summary, description, and parameter examples of a new endpoint; idempotent, run it with Node. |
 | `plans/` | Implementation plans that have not been executed yet. |
-| `examples/` | Standalone explainers; `examples/workflow/` is an interactive HTML/CSS/JS page that walks a document through its whole lifecycle. |
+| `examples/` | Standalone explainers; `examples/workflow/` is an interactive HTML/CSS/JS page that walks a document through its whole lifecycle, and `examples/settings-package.sample.json` is the version-1 sample of the institution settings transfer package (plan `plans/institution-settings-transfer.md`). |
 | `opencode.json` | OpenCode workspace configuration. |
 | `.freebuff/` | Freebuff project identifier. |
 
@@ -166,6 +166,10 @@ have no `README.md` of their own yet — their content is documented in the encl
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-11-29 | Buffy | Phase 3 of `plans/institution-settings-transfer.md`: added the initial-state guard (`InitialStateCatalog` classifying every `DbSet`, `InitialStateInspector`, `IInstallationStateReader` + its EF implementation) and the pure `SettingsImportPlanner` (natural-key matching, parents-first departments, `update`/`skip`, and the anchor/protected-department/system-role/superadmin/unknown-reference/temporary-password/UI-label/last-administrator guards). No endpoint or screen yet; the full suite passes 1376/1376 (74 new tests). |
+| 2026-11-29 | Buffy | Phase 2 of `plans/institution-settings-transfer.md`: added the version-1 `SettingsPackage` contract and `SettingsPackageSerializer` (format/version, 5 MB, 20,000 rows, JSON depth limits), the `ExportSettingsPackageQuery` that reads settings + Drive defaults, all lookup catalogs, departments, employees, roles, accounts with temporal scopes and superadmin-only UI labels by natural key, and `GET /api/system-transfer/export` behind `SYSTEM_TRANSFER_MANAGE` with full OpenAPI documentation. The sample's reference ids are now pinned to the seeders in `SettingsPackageSampleTests`; the full suite passed 1276/1276 before the phase and the 33 tests in the export/OpenAPI scope pass after it. Import remains Phase 3–4. |
+| 2026-11-29 | Buffy | Phases 0–1 of `plans/institution-settings-transfer.md`: added the version-1 sample package `examples/settings-package.sample.json` (guarded by `SettingsPackageSampleTests`), the `SYSTEM_TRANSFER_MANAGE` permission (26 codes, seeded to the catalog and to `SUPER_ADMIN` only, mirrored in `permissions.ts` and the docs), and the 21 `SystemTransfer.*` domain errors with their Arabic messages in `errors.ts`/`errorMessages.ts`. `dotnet build`/tests and front lint/build green; no endpoint or screen yet. |
+| 2026-11-29 | Buffy | Added the plan `plans/institution-settings-transfer.md` (draft, awaiting approval; no code): exporting the institution's configuration as one versioned JSON package — settings (with Drive defaults), the 33 lookup catalogs, departments, employees, roles, users and their temporal department scopes — and importing it **only into an initial-state installation** (`Seeding:Mode=None`), matched by natural keys, previewed before applying, written in one transaction, guarded by a new `SYSTEM_TRANSFER_MANAGE` permission and a pristine-target check, and never carrying the logo, business content, dynamic field values or password hashes. |
 | 2026-11-23 | Buffy | Added image editing to Module 11 Drive: opening a `.png`/`.jpg`/`.jpeg` in the preview mounts a canvas editor (rotate, flip, drag-crop, reset) that saves the re-encoded image as a new immutable version through the existing presigned initiate → PUT → complete flow; Viewers keep a read-only image and GIF/WebP/SVG stay preview-only. Front `lint`/`build` green. |
 | 2026-11-23 | Buffy | Added in-app authoring to Module 11 Drive: `POST /api/drive/files` creates an empty Word/Excel/text/Markdown file (server-built template, version 1 committed), `PUT /api/drive/files/{id}/text` saves a `.txt`/`.md` document as a new immutable version (checksum-deduped), the browser gains «ملف جديد» plus an item-keyed text editor, and closing an edited Office document forces a save so its version still commits. `dotnet build`/`dotnet test` and front `lint`/`build` green. |
 | 2026-11-22 | Buffy | Added `start-drive-services.ps1`, a PowerShell helper that brings up the two Drive dependencies: it accepts the SeaweedFS and OnlyOffice Document Server paths plus their ports (defaults match `Drive:SeaweedFs` and the Windows install), reuses an instance that already answers on the S3 port or `/healthcheck`, refuses to start when any needed port belongs to another process, starts SeaweedFS with the same arguments as `SeaweedFsHostedService` (detached, log in `%TEMP%\diwan-seaweedfs.log`), and starts `DsProxySvc`/`DsDocServiceSvc`/`DsConverterSvc` when OnlyOffice is down (elevated shell). It never prints a secret. |

@@ -36,6 +36,7 @@ export const DEPARTMENTS_LABELS = {
   'department.menu.edit': 'تعديل القسم',
   'department.menu.suspend': 'إيقاف القسم',
   'department.menu.activate': 'تفعيل القسم',
+  'department.menu.delete': 'حذف نهائي',
   'department.menu.copy-code': 'نسخ رمز القسم',
   'department.menu.copy-id': 'نسخ المعرّف',
   'department.menu.expand-branch': 'توسيع الفرع',
@@ -84,6 +85,9 @@ export const DEPARTMENTS_LABELS = {
     'سيتم إيقاف «{name}». لا يمكن إيقاف قسم لديه أقسام فرعية فعّالة.',
   'department.toast.activated': 'تم تفعيل القسم.',
   'department.toast.suspended': 'تم إيقاف القسم.',
+  'department.delete.description':
+    'سيُحذف «{name}» نهائيًا ولا يمكن التراجع. لا يمكن حذف قسم مرتبط بموظفين أو سجلات أو أقسام فرعية.',
+  'department.toast.deleted': 'تم حذف القسم نهائيًا.',
 
   'department.detail.title': 'تفاصيل القسم',
   'department.detail.description': 'بيانات القسم التنظيمي والموظفون التابعون له.',

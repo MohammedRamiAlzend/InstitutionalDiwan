@@ -16,7 +16,7 @@ Existing create/edit/parent-change and activation actions are composed from `fea
 ## 3. Contents & Segments
 | File | Purpose |
 | --- | --- |
-| `ui/DepartmentHierarchyTree.tsx` | Tree/Mermaid/chart/table switcher, department search, expansion controls, optional employee branches, shared hierarchy loading/error/retry/empty/no-match handling, department details, and existing create/edit/activation dialog orchestration. |
+| `ui/DepartmentHierarchyTree.tsx` | Tree/Mermaid/chart/table switcher, department search, expansion controls, optional employee branches, shared hierarchy loading/error/retry/empty/no-match handling, department details, and the create/edit/activation/permanent-delete dialog orchestration. |
 | `ui/DepartmentTreeNodeRow.tsx` | Recursive native list row with expansion controls, department badge/type/child count, detail access, identical context/overflow menus, and lazily opened direct-employee branches. |
 | `ui/DepartmentTypeChart.tsx` | Dependency-free distribution of visible departments by type, with textual counts/percentages and decorative token-styled bars; uses only the loaded filtered hierarchy. |
 | `ui/DepartmentTable.tsx` | Flat client-paged `DataTable` (`tableId="departments"`): sorting, column chooser, row/header/empty menus, and department manage callbacks. |
@@ -48,10 +48,12 @@ Existing create/edit/parent-change and activation actions are composed from `fea
 | Shared tree/diagram/chart request states | Implemented. |
 | Department detail employee roster beyond 50 results | Implemented with server search/paging and optional descendants. |
 | Existing department create/edit/activation integration | Preserved; mutations and forms remain in `features/department-manage`. |
+| Permanent delete («حذف نهائي») | Context/overflow action on tree and grid rows behind a destructive confirmation; the server refuses a protected department, a parent, or one still linked and the message comes from the Arabic catalog. |
 | Department grid paging/sort/search/column preferences | Existing implementation preserved. |
 | Browser interaction, RTL/LTR, and light/dark verification | Pending main-agent browser validation; not claimed by this update. |
 
 ## 6. Change Log
+- 2026-11-29: Added the permanent-delete action to the department tree and grid menus, with a destructive confirmation dialog and Arabic feedback; it calls `usePermanentlyDeleteDepartmentMutation` and lets the server decide whether the department is still linked. `npm run lint` and `npm run build` pass; browsing was not exercised.
 - 2026-11-18: UI labels Phase 4 (ب2): all static Arabic across the tree/table/mermaid/chart views, the view switcher, search, node/row/header menus, copy toasts, empty states, and the department-detail / employees-section / employee-detail dialogs now resolves through the `department.*` catalog (`headerKey`, `useLabel`, `t()`, `<Label>`). Department/employee names, codes and type `descAr` stay data-driven.
 - 2026-11-09: The external correspondence columns and detail row are hidden while `FEATURES.externalOrganizations` is off.
 - 2026-11-04: User, department and employee references now render as «name + short id» (`UserLabel` / `DepartmentLabel` / `EmployeeLabel`) instead of a bare id.

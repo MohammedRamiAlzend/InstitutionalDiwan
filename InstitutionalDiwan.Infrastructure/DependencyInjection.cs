@@ -86,6 +86,9 @@ public static class DependencyInjection
         services.AddSingleton<Application.Features.Diagnostics.SystemErrors.ISystemErrorExcelWriter, Diagnostics.SystemErrorExcelWriter>();
         services.AddSingleton<Application.Features.Exports.ITableExcelWriter, Exports.TableExcelWriter>();
 
+        // Reads the row counts that decide whether an installation is still in its initial state.
+        services.AddScoped<Application.Abstractions.Persistence.IInstallationStateReader, InstallationStateReader>();
+
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IPermissionRepository, PermissionRepository>();

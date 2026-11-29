@@ -15,12 +15,14 @@ import {
   PowerOff,
   RefreshCw,
   Table2,
+  Trash2,
   Workflow,
   type LucideIcon,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   DepartmentFormDialog,
+  usePermanentlyDeleteDepartmentMutation,
   useSetDepartmentActiveMutation,
   type DepartmentFormTarget,
 } from '@/features/department-manage'
@@ -161,6 +163,11 @@ export function DepartmentHierarchyTree() {
     active: boolean
   } | null>(null)
   const setActiveMutation = useSetDepartmentActiveMutation()
+  const [deleteTarget, setDeleteTarget] = useState<{
+    departmentId: string
+    nameAr: string
+  } | null>(null)
+  const deleteMutation = usePermanentlyDeleteDepartmentMutation()
 
   const openEditFormById = useCallback((departmentId: string) => {
     setSelectedId(null)
@@ -177,6 +184,18 @@ export function DepartmentHierarchyTree() {
       })
       toast.success(activeTarget.active ? t('department.toast.activated') : t('department.toast.suspended'))
       setActiveTarget(null)
+    } catch (error) {
+      toast.error(toArabicErrorMessage(error))
+    }
+  }
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return
+
+    try {
+      await deleteMutation.mutateAsync(deleteTarget.departmentId)
+      toast.success(t('department.toast.deleted'))
+      setDeleteTarget(null)
     } catch (error) {
       toast.error(toArabicErrorMessage(error))
     }
@@ -227,6 +246,14 @@ export function DepartmentHierarchyTree() {
               nameAr: node.nameAr,
               active: !node.isActive,
             }),
+        },
+        {
+          id: 'delete-permanently',
+          label: t('department.menu.delete'),
+          icon: <Trash2 className="size-4" aria-hidden />,
+          danger: true,
+          onSelect: () =>
+            setDeleteTarget({ departmentId: node.departmentId, nameAr: node.nameAr }),
         },
         { type: 'separator' },
         {
@@ -379,6 +406,12 @@ export function DepartmentHierarchyTree() {
                 active: !department.isActive,
               })
             }
+            onDeletePermanently={(department) =>
+              setDeleteTarget({
+                departmentId: department.departmentId,
+                nameAr: department.nameAr,
+              })
+            }
           />
         )}
 
@@ -499,6 +532,19 @@ export function DepartmentHierarchyTree() {
         destructive={activeTarget ? !activeTarget.active : false}
         loading={setActiveMutation.isPending}
         onConfirm={() => void confirmActiveChange()}
+      />
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null)
+        }}
+        title={t('department.menu.delete')}
+        description={t('department.delete.description', { name: deleteTarget?.nameAr ?? '' })}
+        confirmLabel={t('department.menu.delete')}
+        destructive
+        loading={deleteMutation.isPending}
+        onConfirm={() => void confirmDelete()}
       />
     </div>
   )

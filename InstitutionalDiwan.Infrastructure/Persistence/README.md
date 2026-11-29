@@ -15,6 +15,7 @@ without knowing which provider is underneath.
 | Path | State | Notes |
 | --- | --- | --- |
 | `DiwanDbContext.cs` | ✅ Written | `DbContext, IUnitOfWork`; 68 `DbSet`s (incl. `UiLabelOverrides`); applies configurations by assembly scan. |
+| `InstallationStateReader.cs` | ✅ Written | Counts the blocking tables of `InitialStateCatalog` for the settings-import guard, discounting the seeded `superadmin` account and the seeded `CENTRAL_DIWAN` department; a test pins its counter list to the classification. |
 | `Configurations/` | ✅ Written (11 files) | `IEntityTypeConfiguration<T>` for all 68 entities (incl. `UiConfigurations.cs`). |
 | `Repositories/` | 🟡 Partial (24 of 26) | `UserRepository`, `RoleRepository`, `PermissionRepository`, `EmployeeRepository`, `DepartmentRepository`, `DepartmentTypeRepository`, `DocumentRepository`, `DocumentTypeRepository`, `NumberingRegistryRepository`, `DocumentNumberRepository`, `DocumentAccessGrantRepository`, `LookupRepository`, `InstitutionSettingRepository`, `ExternalOrganizationRepository`, `DocumentMovementRepository`, `DocumentFileRepository`, `DocumentFileTypeRepository`, `FileStorageProviderRepository`, `AuditLogRepository`, `UiLabelOverrideRepository`; relation and notification repositories pending. |
 | `Interceptors/` | 🟡 Partial | `TamperEvidentAuditInterceptor` is registered; domain-event/outbox dispatch is pending. |
@@ -63,6 +64,7 @@ without knowing which provider is underneath.
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-11-29 | Buffy | Phase 3 of `plans/institution-settings-transfer.md`: added `InstallationStateReader` (one EF count per classified business table, the superadmin account and `CENTRAL_DIWAN` discounted) and registered it as `IInstallationStateReader` in `DependencyInjection`. |
 | 2026-11-25 | Buffy | `InstitutionSettingConfiguration` maps `RequireCentralDiwanRouting` (`bit`, default true); migration `Add_Require_Central_Diwan_Routing` adds the column so existing institutions keep the mandatory hub. |
 | 2026-11-19 | Qoder | Drive Phase 1 (`plans/module-11-drive-backend.md`): added the seven Drive `DbSet`s to `DiwanDbContext` and `Configurations/DriveConfigurations.cs` (7 tables, row-version concurrency, filtered unique indexes for personal space / live sibling name / pending deletion / open session key / star, and FK cascade/restrict choices that avoid cycles); `InstitutionSettingConfiguration` maps the three Drive settings columns with defaults. |
 | 2026-11-17 | Qoder | UI labels, Phase 0: `UiConfigurations.cs` (`UI_LABEL_OVERRIDES` with unique `UX_UI_LABEL_OVERRIDES_KEY`), the `UiLabelOverrides` DbSet, `UiLabelOverrideRepository`, migration `AddUiLabelOverrides`, and the audit entity-type 19 mapping + seed row. |

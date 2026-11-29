@@ -7,6 +7,9 @@ internal sealed class FakeDepartmentRepository : IDepartmentRepository
 {
     public List<Department> Departments { get; } = new();
 
+    /// <summary>Departments the test declares as referenced by an employee, a record or any other row.</summary>
+    public HashSet<Guid> ReferencedDepartmentIds { get; } = new();
+
     public Task<Department?> GetByIdAsync(Guid departmentId, CancellationToken cancellationToken = default)
         => Task.FromResult(Departments.FirstOrDefault(department => department.DepartmentId == departmentId));
 
@@ -19,6 +22,12 @@ internal sealed class FakeDepartmentRepository : IDepartmentRepository
     public Task<bool> HasActiveChildrenAsync(Guid departmentId, CancellationToken cancellationToken = default)
         => Task.FromResult(Departments.Any(
             department => department.ParentDepartmentId == departmentId && department.IsActive));
+
+    public Task<bool> HasChildrenAsync(Guid departmentId, CancellationToken cancellationToken = default)
+        => Task.FromResult(Departments.Any(department => department.ParentDepartmentId == departmentId));
+
+    public Task<bool> IsInUseAsync(Guid departmentId, CancellationToken cancellationToken = default)
+        => Task.FromResult(ReferencedDepartmentIds.Contains(departmentId));
 
     public Task<IReadOnlyList<Department>> ListAllAsync(CancellationToken cancellationToken = default)
         => Task.FromResult<IReadOnlyList<Department>>(
@@ -46,6 +55,8 @@ internal sealed class FakeDepartmentRepository : IDepartmentRepository
     }
 
     public void Add(Department department) => Departments.Add(department);
+
+    public void Remove(Department department) => Departments.Remove(department);
 }
 
 internal sealed class FakeDepartmentTypeRepository : IDepartmentTypeRepository

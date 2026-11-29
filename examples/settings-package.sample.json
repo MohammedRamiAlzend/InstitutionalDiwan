@@ -1,0 +1,139 @@
+{
+  "format": "institutionaldiwan.settings",
+  "version": 1,
+  "exportedAt": "2026-11-29T09:12:00Z",
+  "source": {
+    "institutionNameAr": "الديوان المؤسسي",
+    "institutionNameEn": "Institutional Diwan"
+  },
+  "sections": {
+    "settings": {
+      "institutionNameAr": "الديوان المؤسسي",
+      "institutionNameEn": "Institutional Diwan",
+      "defaultTimezone": "Asia/Damascus",
+      "numberingModeId": 1,
+      "numberingResetPolicyId": 1,
+      "centralDiwanDepartmentCode": "CENTRAL_DIWAN",
+      "archiveDiwanDepartmentCode": null,
+      "responsibleEmployeeNumber": "EMP-0001",
+      "otherDiwansMayCreateDocuments": true,
+      "requireCentralDiwanRouting": true,
+      "drive": {
+        "defaultQuotaBytes": 5368709120,
+        "maxFileSizeBytes": 209715200,
+        "allowedExtensionsCsv": ".doc,.docx,.xls,.xlsx,.pdf,.txt,.md,.jpg,.png"
+      }
+    },
+    "lookups": [
+      {
+        "catalog": "document-types",
+        "entries": [
+          {
+            "id": 1,
+            "desc": "Base record",
+            "descAr": "سجل أساس",
+            "isActive": true,
+            "isDefault": true
+          }
+        ]
+      },
+      {
+        "catalog": "document-status-types",
+        "entries": [
+          {
+            "id": 1,
+            "desc": "Draft",
+            "descAr": "مسودة",
+            "isActive": true
+          },
+          {
+            "id": 2,
+            "desc": "Registered",
+            "descAr": "مسجل",
+            "isActive": true
+          }
+        ]
+      }
+    ],
+    "departments": [
+      {
+        "code": "CENTRAL_DIWAN",
+        "nameAr": "الديوان المركزي",
+        "nameEn": "Central Diwan",
+        "departmentTypeId": 5,
+        "parentCode": null,
+        "managerEmployeeNumber": null,
+        "canSendExternal": true,
+        "canReceiveExternal": true,
+        "isActive": true,
+        "notes": null
+      },
+      {
+        "code": "DIR-FIN",
+        "nameAr": "مديرية الشؤون المالية",
+        "nameEn": "Directorate of Financial Affairs",
+        "departmentTypeId": 1,
+        "parentCode": "CENTRAL_DIWAN",
+        "managerEmployeeNumber": null,
+        "canSendExternal": false,
+        "canReceiveExternal": false,
+        "isActive": true,
+        "notes": null
+      }
+    ],
+    "employees": [
+      {
+        "employeeNumber": "EMP-0001",
+        "fullNameAr": "نهاد عبد الله الرفاعي",
+        "fullNameEn": "Nihad Abdullah Al-Rifai",
+        "departmentCode": "CENTRAL_DIWAN",
+        "jobTitleAr": "مدير الديوان",
+        "email": null,
+        "phone": null,
+        "isActive": true
+      }
+    ],
+    "roles": [
+      {
+        "code": "DIWAN_OPERATOR",
+        "nameAr": "مشغّل الديوان",
+        "nameEn": "Diwan operator",
+        "description": "Creates, numbers and receives the department's documents.",
+        "permissions": [
+          "DOCUMENT_VIEW",
+          "DOCUMENT_CREATE",
+          "DOCUMENT_EDIT",
+          "NUMBERING_VIEW",
+          "NUMBERING_MANAGE",
+          "DECISION_MANAGE"
+        ]
+      }
+    ],
+    "users": [
+      {
+        "username": "ahmad",
+        "primaryDepartmentCode": "CENTRAL_DIWAN",
+        "employeeKey": "EMP-0001",
+        "scopeTypeId": 3,
+        "isActive": true,
+        "roles": ["DIWAN_OPERATOR"],
+        "departmentAssignments": [
+          {
+            "departmentCode": "DIR-FIN",
+            "assignmentTypeId": 2,
+            "includeSubtree": true,
+            "startDate": "2026-01-01",
+            "endDate": null,
+            "isActive": true
+          }
+        ]
+      }
+    ],
+    "uiLabels": [
+      {
+        "key": "nav.documents",
+        "value": "الوثائق"
+      }
+    ]
+  }
+}

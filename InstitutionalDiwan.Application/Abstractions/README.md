@@ -4,7 +4,7 @@
 > `Authentication/` (`IJwtProvider`, `IPasswordHasher`, `IUserContext`), `Authorization/`
 > (`IDepartmentScopeEvaluator`, `IDocumentAccessEvaluator`, `IDriveAccessEvaluator`), `Storage/`
 > (`IFileStorageService`, `IFileSignatureValidator`, `StoredFile`, `IDriveStorageService`), `Time/` (`IDateTimeProvider`), `Context/`
-> (`IRequestContext`), `Persistence/` (`ITransactionManager`), and `Audit/`
+> (`IRequestContext`), `Persistence/` (`ITransactionManager`, `IInstallationStateReader`), and `Audit/`
 > (`IAuditActionRecorder`, `AuditActionRecord`) and `Notifications/` (`INotificationPublisher`,
 > `INotificationRecipientDirectory`, `IRealtimeNotifier`, `NotificationPush`, `NotificationAudience`) are live; the data/caching contracts are still
 > target design.
@@ -148,7 +148,7 @@ technology choices swappable.
 | `Caching/` | ❌ Not implemented |
 | `Clock/` | ✅ Implemented (`IDateTimeProvider` + Infrastructure `DateTimeProvider`) |
 | `Context/` | ✅ Implemented (`IRequestContext` + Infrastructure `HttpRequestContext`) |
-| `Persistence/` | ✅ Implemented (`ITransactionManager` + Infrastructure `EfTransactionManager`) |
+| `Persistence/` | ✅ Implemented (`ITransactionManager` + Infrastructure `EfTransactionManager`; `IInstallationStateReader` + Infrastructure `InstallationStateReader`) |
 | `Audit/` | ✅ Implemented (`IAuditActionRecorder` + Application `AuditActionRecorder`) |
 
 > The Infrastructure `Authentication/`, `Storage/`, `Time/`, `Context/`, and `Persistence/` folders
@@ -158,6 +158,7 @@ technology choices swappable.
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-11-29 | Buffy | Added `Persistence/IInstallationStateReader` so the settings-import guard reads the target's initial-state counts through the Application layer instead of EF Core; implemented by `Infrastructure/Persistence/InstallationStateReader`. |
 | 2026-11-22 | Buffy | Added `IDriveStorageService.IsConfigured` (endpoint + bucket + keys present) for the secret-free readiness probe, and documented the existing Module 11 OnlyOffice contracts (`IDriveOnlyOfficeSettings` incl. `Enabled`/`TokenLifetimeMinutes`, `IDriveOnlyOfficeTokenService`, `IDriveCallbackDownloader`) under `Drive/`. |
 | 2026-11-19 | Qoder | Drive Phase 2: added `Drive/IDrivePurgeService` (permanent tree deletion, implemented by `DrivePurgeService`) and `IDriveStorageService.CopyAsync` (server-side object copy for version restore). |
 | 2026-11-19 | Qoder | Drive Phase 1 (`plans/module-11-drive-backend.md`): added `Authorization/IDriveAccessEvaluator` (effective role, role-gated access, deletion-approver + department-head checks); marked `IDriveStorageService` implemented by `S3DriveStorageService`. |

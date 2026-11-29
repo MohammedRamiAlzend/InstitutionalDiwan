@@ -1,7 +1,7 @@
 # InstitutionalDiwan.Infrastructure — Infrastructure & Persistence Layer
 
 > **Status:** Partially implemented — `Persistence/` (`DiwanDbContext` + 10 EF configuration files +
-> 19 of 21 repositories + migrations + ordered seeders), `Authentication/` (PBKDF2 hasher, JWT provider,
+> 19 of 21 repositories + the settings-import state reader + migrations + ordered seeders), `Authentication/` (PBKDF2 hasher, JWT provider,
 > `UserContext`), `Authorization/` (department scope + document access evaluators), `Storage/` (local
 > file storage + magic-byte validation), `Persistence/Interceptors/` (tamper-evident audit chain),
 > `Time/` (`IDateTimeProvider`), and the two audit `BackgroundJobs/` are live; the transactional outbox
@@ -95,6 +95,7 @@ Persistence/Configurations/
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-11-29 | Buffy | Phase 3 of `plans/institution-settings-transfer.md`: `Persistence/InstallationStateReader` implements `IInstallationStateReader`, counting the classified business tables for the import guard; registered in `DependencyInjection`. |
 | 2026-11-22 | Buffy | Documented the native Windows OnlyOffice install in [`OnlyOffice/README.md`](OnlyOffice/README.md) (Nginx on port 80, secret in `config/local.json`, 8080 is SeaweedFS) with an 11-row checklist, and exposed `IDriveStorageService.IsConfigured` so the new secret-free readiness probe can report whether `Drive:Storage` is complete. |
 | 2026-11-19 | Qoder | Drive Phase 4 (`plans/module-11-drive-backend.md`): added the `OnlyOffice/` folder — `DriveOnlyOfficeOptions` (`Drive:OnlyOffice`, implements `IDriveOnlyOfficeSettings`), `OnlyOfficeTokenService` (HS256 sign/verify), `DriveCallbackDownloader` — registered in DI; added `S3DriveStorageService.WriteAsync` for the server-side save. Deployment doc in [`OnlyOffice/README.md`](OnlyOffice/README.md). |
 | 2026-11-19 | Qoder | Drive Phase 1 (`plans/module-11-drive-backend.md`): registered `S3DriveStorageService` (singleton, `Drive:Storage`), the seven Drive repositories + `DriveAccessEvaluator` (scoped), and `DriveMaintenanceJob` (hosted, `Drive:Jobs`) in `DependencyInjection.cs`; added the `AWSSDK.S3` 4.1.2 package; added the seven Drive `DbSet`s and `DriveConfigurations.cs`. |
