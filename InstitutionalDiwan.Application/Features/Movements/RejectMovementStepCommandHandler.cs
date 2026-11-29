@@ -52,16 +52,18 @@ internal sealed class RejectMovementStepCommandHandler
         if (stepGuard.IsFailure)
             return Result.Failure<MovementResponse>(stepGuard.Error);
 
-        var centralResult = await _centralDiwanRouting.GetCentralDiwanDepartmentIdAsync(
-            cancellationToken);
-        if (centralResult.IsFailure)
-            return Result.Failure<MovementResponse>(centralResult.Error);
-
         var rejectedStep = movement.Steps.Single(step => step.StepNo == movement.CurrentStepNo);
+
+        // Without a designated Central Diwan the rejection still moves the document: it goes back
+        // to the department that sent the rejected step instead of leaving the movement rejected.
+        var centralDiwanDepartmentId =
+            await _centralDiwanRouting.GetCentralDiwanDepartmentIdAsync(cancellationToken) ??
+            rejectedStep.FromDepartmentId;
+
         var reject = movement.RejectStep(
             request.UserId,
             request.Reason,
-            centralResult.Value,
+            centralDiwanDepartmentId,
             _unitOfWork.UtcNow);
         if (reject.IsFailure)
             return Result.Failure<MovementResponse>(reject.Error);

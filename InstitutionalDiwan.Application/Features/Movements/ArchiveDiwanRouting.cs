@@ -10,8 +10,9 @@ namespace InstitutionalDiwan.Application.Features.Movements;
 /// sends it, in a movement of type <see cref="MovementType.ToArchiveId"/>, to the department that
 /// created it; only that department sends it on to the archive diwan, and the archive diwan receives
 /// nothing else. The Central Diwan may relay such a movement when the creating department is not the
-/// Central Diwan itself, because every hop still has to pass the hub. While no archive diwan is
-/// designated the rules are off and archiving stays with the creating department.
+/// Central Diwan itself, so the relay keeps working whether or not the institution requires the hub.
+/// While no archive diwan is designated the rules are off and archiving stays with the creating
+/// department.
 /// </summary>
 internal sealed class ArchiveDiwanRouting
 {

@@ -87,6 +87,31 @@ public sealed class InstitutionSettingsHandlerTests
         Assert.Equal(1, unitOfWork.SaveChangesCallCount);
     }
 
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public async Task Update_StoresTheCentralDiwanRoutingRule(bool requested, bool expected)
+    {
+        var centralDiwan = CreateDepartment();
+        var setting = CreateSetting(centralDiwan.DepartmentId);
+        var settings = new FakeInstitutionSettingRepository();
+        settings.Add(setting);
+        var departments = new FakeDepartmentRepository();
+        departments.Add(centralDiwan);
+
+        var result = await CreateHandler(settings, departments, CreateLookups())
+            .Handle(new UpdateInstitutionSettingsCommand(
+                "المؤسسة",
+                NumberingMode.AutomaticId,
+                NumberingResetPolicy.YearlyId,
+                centralDiwan.DepartmentId,
+                RequireCentralDiwanRouting: requested), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(expected, setting.RequireCentralDiwanRouting);
+        Assert.Equal(expected, result.Value.RequireCentralDiwanRouting);
+    }
+
     [Fact]
     public async Task Update_WithoutSettings_ReturnsNotFound()
     {

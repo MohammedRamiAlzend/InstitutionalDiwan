@@ -50,15 +50,18 @@ together with the `DocumentNumber` id it was dated by.
   the destination; the handler reads the source from `user.PrimaryDepartmentId`.
 - **One active movement per document.** A document that is already routed answers
   `Movements.ActiveMovementExists` (409) instead of opening a second movement.
-- **The Central Diwan is the mandatory hub.** A transfer between two distinct ordinary departments
-  answers `Movements.CentralDiwanRoutingRequired` (409); it must be split into ordinary → Central
-  Diwan and Central Diwan → ordinary. Both sides are validated on open, send, and redirect, so a
-  setting change cannot leave an illegal draft sendable. A missing hub answers
-  `Movements.CentralDiwanNotConfigured` (409).
-- **A rejection goes back to the hub.** The rejected step stays immutable and a new step from the
-  rejecting department to the configured Central Diwan is appended and sent. When the Central Diwan
-  is the rejecting department there is no self-step; the movement stays `REJECTED` and the sender's
-  inbox receives it.
+- **The Central Diwan is the hub while the institution requires it.** With
+  `InstitutionSetting.RequireCentralDiwanRouting` on (the default), a transfer between two distinct
+  ordinary departments answers `Movements.CentralDiwanRoutingRequired` (409); it must be split into
+  ordinary → Central Diwan and Central Diwan → ordinary. Both sides are validated on open, send, and
+  redirect, so a setting change cannot leave an illegal draft sendable. A missing hub answers
+  `Movements.CentralDiwanNotConfigured` (409). With the flag off, `ValidateRouteAsync` allows every
+  department pair and the other routing rules still apply.
+- **A rejection goes back to the hub, or to the sender without one.** The rejected step stays
+  immutable and a new step from the rejecting department to the configured Central Diwan is appended
+  and sent. When no Central Diwan is designated, the new step goes back to the department that sent
+  the rejected step. When the Central Diwan is the rejecting department there is no self-step; the
+  movement stays `REJECTED` and the sender's inbox receives it.
 - **The planned step routes are aliases.** `/api/movements/{movementId}/steps/{stepId}/…` validates
   that the named step is current and then runs the same command as the movement-scoped route.
 - **Only a REGISTERED document can be routed.** A draft answers
@@ -98,6 +101,7 @@ together with the `DocumentNumber` id it was dated by.
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-11-25 | Buffy | The hub rule is now switchable: `CentralDiwanRouting.ValidateRouteAsync` honours `InstitutionSetting.RequireCentralDiwanRouting` (default true), and `GetCentralDiwanDepartmentIdAsync` answers null instead of failing. A rejection without a designated Central Diwan routes back to the sender's department. |
 | 2026-11-11 | Claude | Added `ArchiveDiwanRouting` and called it when a movement is opened, sent or redirected; `RedirectMovementCommand` takes an optional `MovementTypeId`, so a department holding a document can send it on "to archive" inside the same movement. |
 | 2026-11-10 | Claude | `ReceiveDocumentCommand.IssueNewNumber`: a department that already has a number for the document that year may receive it under a new `RegistryNumberText`; the old line becomes `REPLACED` and linked, and the receipt reports `ReplacedNumberId`/`ReplacedNumberText`. Without the flag a different number is still `Numbering.DepartmentNumberLocked`. |
 | 2026-11-10 | Claude | Receive accepts `FieldValues` and opens the department record (required fields enforced in the same transaction); send, redirect, reject and return lock the record of the department the document leaves; return gives the sender a new visit. |

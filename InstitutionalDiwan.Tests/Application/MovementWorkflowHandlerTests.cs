@@ -80,6 +80,14 @@ public sealed class MovementWorkflowHandlerTests
 
         public CentralDiwanRouting Routing() => new(Settings);
 
+        /// <summary>Clears the designated hub, as a legacy row without one would look.</summary>
+        public void ClearCentralDiwan()
+        {
+            var setting = InstitutionSetting.Create("المؤسسة", 1, 1).Value;
+            Settings.Settings.Clear();
+            Settings.Add(setting);
+        }
+
         public ArchiveDiwanRouting ArchiveRouting() => new(Settings, Documents);
 
         public CreateMovementCommandHandler CreateMovementHandler() =>
@@ -213,6 +221,23 @@ public sealed class MovementWorkflowHandlerTests
     }
 
     [Fact]
+    public async Task CreateMovement_BetweenTwoOrdinaryDepartments_IsAllowedWhenTheRoutingRuleIsOff()
+    {
+        var world = new World();
+        world.Settings.Settings[0].SetRequireCentralDiwanRouting(false);
+        var financeId = world.AddDepartment("FIN");
+        await RegisterDocument(world);
+
+        var result = await world.CreateMovementHandler().Handle(
+            new CreateMovementCommand(world.Document.DocumentId, world.HROfficer.UserId, financeId),
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccess, result.Error?.Code);
+        Assert.Equal(world.HrId, result.Value.SourceDepartmentId);
+        Assert.Equal(financeId, result.Value.DestinationDepartmentId);
+    }
+
+    [Fact]
     public async Task CreateMovement_FromAnOrdinaryDepartmentToTheCentralDiwan_IsAllowed()
     {
         var world = new World();
@@ -337,6 +362,35 @@ public sealed class MovementWorkflowHandlerTests
             result.Value.Steps,
             step => step.StepNo == result.Value.CurrentStepNo);
         Assert.Equal(2, returnStep.StepNo);
+        Assert.Equal(world.HrId, returnStep.FromDepartmentId);
+        Assert.Equal(world.DiwanId, returnStep.ToDepartmentId);
+        Assert.Equal(MovementStepStatus.SentId, returnStep.StepStatusId);
+    }
+
+    [Fact]
+    public async Task RejectMovement_WithoutACentralDiwan_GoesBackToTheSender()
+    {
+        var world = new World();
+        await RegisterDocument(world);
+        var movement = await CreateMovement(world);
+        await world.SendMovementHandler().Handle(
+            new SendMovementCommand(movement.MovementId, world.Clerk.UserId),
+            CancellationToken.None);
+
+        world.ClearCentralDiwan();
+
+        var result = await world.RejectHandler().Handle(
+            new RejectMovementStepCommand(movement.MovementId, world.HROfficer.UserId, "غير مطابق"),
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccess, result.Error?.Code);
+        Assert.Equal(MovementStatus.SentId, result.Value.StatusId);
+        Assert.Equal(2, result.Value.CurrentStepNo);
+        Assert.Equal(world.DiwanId, result.Value.DestinationDepartmentId);
+
+        var returnStep = Assert.Single(
+            result.Value.Steps,
+            step => step.StepNo == result.Value.CurrentStepNo);
         Assert.Equal(world.HrId, returnStep.FromDepartmentId);
         Assert.Equal(world.DiwanId, returnStep.ToDepartmentId);
         Assert.Equal(MovementStepStatus.SentId, returnStep.StepStatusId);

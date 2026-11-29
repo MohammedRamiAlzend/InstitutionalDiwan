@@ -107,6 +107,7 @@ internal sealed class UpdateInstitutionSettingsCommandHandler
             return Result.Failure<InstitutionSettingResponse>(archiveDiwanResult.Error);
 
         setting.SetOtherDiwansMayCreateDocuments(request.OtherDiwansMayCreateDocuments, _unitOfWork.UtcNow);
+        setting.SetRequireCentralDiwanRouting(request.RequireCentralDiwanRouting, _unitOfWork.UtcNow);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

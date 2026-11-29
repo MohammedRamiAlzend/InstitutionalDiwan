@@ -16,7 +16,8 @@ public sealed record InstitutionSettingResponse(
     DateTime UpdatedAt,
     Guid? ArchiveDiwanDepartmentId = null,
     bool OtherDiwansMayCreateDocuments = true,
-    DateTime? LogoUpdatedAt = null)
+    DateTime? LogoUpdatedAt = null,
+    bool RequireCentralDiwanRouting = true)
 {
     public static InstitutionSettingResponse From(InstitutionSetting setting) => new(
         setting.SettingId,
@@ -31,5 +32,6 @@ public sealed record InstitutionSettingResponse(
         setting.UpdatedAt,
         setting.ArchiveDiwanDepartmentId,
         setting.OtherDiwansMayCreateDocuments,
-        setting.LogoUpdatedAt);
+        setting.LogoUpdatedAt,
+        setting.RequireCentralDiwanRouting);
 }

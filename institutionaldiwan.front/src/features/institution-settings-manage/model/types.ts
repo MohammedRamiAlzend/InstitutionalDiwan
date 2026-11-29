@@ -14,4 +14,6 @@ export interface UpdateInstitutionSettingsRequest {
   archiveDiwanDepartmentId: string | null
   /** `false` reserves document creation to the Central Diwan. */
   otherDiwansMayCreateDocuments: boolean
+  /** `false` lets movements between two ordinary departments bypass the Central Diwan. */
+  requireCentralDiwanRouting: boolean
 }

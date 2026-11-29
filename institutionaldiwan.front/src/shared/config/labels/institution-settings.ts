@@ -29,6 +29,9 @@ export const INSTITUTION_SETTINGS_LABELS = {
   'institution.other-create.label': 'السماح للدواوين الأخرى بإنشاء وثائق',
   'institution.other-create.description':
     'عند إيقافه ينشئ الديوان المركزي وحده الوثائق، وتصل الدواوين الأخرى بالإحالة.',
+  'institution.routing.label': 'إلزام مرور الحركات بالديوان المركزي',
+  'institution.routing.description':
+    'عند تفعيله لا تنتقل الوثيقة بين قسمين عاديين مباشرة، بل تمر بالديوان المركزي. عند إيقافه تنتقل الحركات بين الأقسام مباشرة.',
 
   'institution.archive.title': 'ديوان الحفظ',
   'institution.archive.description':

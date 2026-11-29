@@ -55,6 +55,7 @@ function toFormValues(setting: InstitutionSettingResponse): InstitutionSettingsF
     responsibleEmployeeId: setting.responsibleEmployeeId ?? NONE,
     archiveDiwanDepartmentId: setting.archiveDiwanDepartmentId ?? NONE,
     otherDiwansMayCreateDocuments: setting.otherDiwansMayCreateDocuments,
+    requireCentralDiwanRouting: setting.requireCentralDiwanRouting,
     centralDiwanTransferReason: '',
   }
 }
@@ -201,6 +202,7 @@ function InstitutionSettingsFormContent({ setting }: { setting: InstitutionSetti
         archiveDiwanDepartmentId:
           values.archiveDiwanDepartmentId === NONE ? null : values.archiveDiwanDepartmentId,
         otherDiwansMayCreateDocuments: values.otherDiwansMayCreateDocuments,
+        requireCentralDiwanRouting: values.requireCentralDiwanRouting,
         centralDiwanTransferReason: changed
           ? values.centralDiwanTransferReason.trim()
           : null,
@@ -334,6 +336,22 @@ function InstitutionSettingsFormContent({ setting }: { setting: InstitutionSetti
                   disabled={pending}
                   label={t('institution.other-create.label')}
                   description={t('institution.other-create.description')}
+                />
+              )}
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <Controller
+              control={control}
+              name="requireCentralDiwanRouting"
+              render={({ field }) => (
+                <Checkbox
+                  checked={field.value}
+                  onCheckedChange={(checked) => field.onChange(checked === true)}
+                  disabled={pending}
+                  label={t('institution.routing.label')}
+                  description={t('institution.routing.description')}
                 />
               )}
             />

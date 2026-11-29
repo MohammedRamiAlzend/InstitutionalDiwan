@@ -65,6 +65,8 @@ public sealed class InstitutionSettingsController : ControllerBase
     /// <item><term>responsibleEmployeeId</term><description>Responsible employee unique identifier (GUID, optional). Example: <c>3fa85f64-5717-4562-b3fc-2c963f66afa6</c>.</description></item>
     /// <item><term>centralDiwanTransferReason</term><description>Central Diwan transfer reason (string, optional). Example: <c>Reassignment of the Central Diwan designation</c>.</description></item>
     /// <item><term>archiveDiwanDepartmentId</term><description>Archive diwan department unique identifier; null clears it (GUID, optional). Example: <c>7b2d4c10-9e3a-4f58-8c21-5d6e7f8a9b0c</c>.</description></item>
+    /// <item><term>otherDiwansMayCreateDocuments</term><description>Whether departments other than the Central Diwan may create documents (boolean, optional, default true). Example: <c>true</c>.</description></item>
+    /// <item><term>requireCentralDiwanRouting</term><description>Whether every movement between two ordinary departments must pass through the Central Diwan (boolean, optional, default true). Example: <c>true</c>.</description></item>
     /// </list>
     /// </param>
     /// <param name="cancellationToken">Request cancellation token (optional).</param>
@@ -94,7 +96,8 @@ public sealed class InstitutionSettingsController : ControllerBase
             request.DefaultTimezone,
             request.CentralDiwanTransferReason,
             request.ArchiveDiwanDepartmentId,
-            request.OtherDiwansMayCreateDocuments), cancellationToken);
+            request.OtherDiwansMayCreateDocuments,
+            request.RequireCentralDiwanRouting), cancellationToken);
 
         return result.ToActionResult();
     }

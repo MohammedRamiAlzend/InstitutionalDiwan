@@ -79,6 +79,7 @@ defaults in code means a failed or absent labels fetch never breaks the interfac
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-11-25 | Buffy | Added `institution.routing.label` / `institution.routing.description` for the central-routing checkbox. |
 | 2026-11-23 | Buffy | Added the Drive image-editor labels (`drive.image.*`: rotate/flip/crop/reset/save, hints, loading and the encode failure). |
 | 2026-11-23 | Copilot | Added Arabic labels for the document attachment OnlyOffice editor and automatic new-version save feedback. |
 | 2026-11-22 | Codebuff | Added `nav.group.files` for «الملفات» as a standalone sidebar section (no visible header; the key names the list for assistive tech) after promoting Drive out of the «المراسلات» group. |

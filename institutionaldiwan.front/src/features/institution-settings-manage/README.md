@@ -28,6 +28,9 @@ read and cache keys remain in `entities/institution-setting`.
 - Central Diwan choices enable only active root departments of type `DEPARTMENT_TYPE.CentralDiwan`.
   Changing the current designation reveals and requires a nonblank transfer reason. The backend
   independently validates the department, active numbering lookups, and employee existence.
+- The central section also carries `requireCentralDiwanRouting` (default on, mirrored from the
+  settings row): off lets movements between two ordinary departments bypass the Central Diwan. The
+  Central Diwan designation itself is still required and keeps its protections.
 - Numbering selectors use `numbering-modes` and `numbering-reset-policies` with seeded placeholders.
   Lookup failures show Arabic feedback with retry; the department-list failure is shown inline.
 - The shared `EmployeePicker` is searchable/paged. Without `EMPLOYEE_MANAGE` it is disabled and
@@ -55,6 +58,7 @@ read and cache keys remain in `entities/institution-setting`.
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-11-25 | Buffy | Added the «إلزام مرور الحركات بالديوان المركزي» checkbox (`requireCentralDiwanRouting`), sent with the settings update and reset from the response. |
 | 2026-11-18 | Qoder | UI labels Phase 4 (ب2): the settings form, logo field and Zod schema resolve all static Arabic through the `institution.*` catalog — section titles/descriptions, field labels (`labelKey`), hints/placeholders/aria, checkbox text, transfer rule, toasts and buttons via `t()` / `<Label>`. The `Asia/Damascus` and English example placeholders stay literal. |
 | 2026-11-12 | Claude | The logo is uploaded as an image (`InstitutionLogoField`) instead of typed as a path; saving the settings also refreshes the branding read. |
 | 2026-11-11 | Claude |  |

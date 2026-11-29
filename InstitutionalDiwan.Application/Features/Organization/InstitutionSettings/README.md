@@ -34,6 +34,9 @@ transfer reason — lives in `InstitutionSetting.Update` and is surfaced as
   returns; there is no create use case (the `InstitutionSettingSeeder` owns first insert).
 - Lookup ids are validated through `ILookupRepository` (`numbering-modes`, `numbering-reset-policies`)
   so an inactive or unknown entry is rejected instead of corrupting the configuration.
+- `RequireCentralDiwanRouting` (default true) keeps the mandatory hub for movements. Turning it off
+  lets two ordinary departments exchange a movement directly; the Central Diwan keeps its
+  protections, document-creation rule and archive routing.
 - Changing the Central Diwan is a structural act: the endpoint sits behind `DEPARTMENT_MANAGE`.
   Department update/move/deactivate commands reject structural changes to the current hub with
   `Department.CentralDiwanProtected` (409); transfer here first to release the former hub.
@@ -50,6 +53,7 @@ transfer reason — lives in `InstitutionSetting.Update` and is surfaced as
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-11-25 | Buffy | `UpdateInstitutionSettingsCommand` and `InstitutionSettingResponse` carry `RequireCentralDiwanRouting` (default true); the handler applies it through `InstitutionSetting.SetRequireCentralDiwanRouting`. |
 | 2026-11-12 | Claude | Added the institution logo: `GetBrandingQuery`, `GetInstitutionLogoQuery`, `SetInstitutionLogoCommand` and `RemoveInstitutionLogoCommand`; the response carries `LogoUpdatedAt`. |
 | 2026-11-11 | Claude |  |
 | 2026-11-11 | Claude | The update command and the response carry `ArchiveDiwanDepartmentId`: an active department other than the Central Diwan, or null to clear it. |

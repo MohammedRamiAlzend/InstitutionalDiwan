@@ -5,7 +5,8 @@ namespace InstitutionalDiwan.Server.Contracts.Organization;
 /// root department of type <c>CENTRAL_DIWAN</c>; changing it requires a transfer reason. The archive
 /// diwan is optional: an active department other than the Central Diwan, or null to clear it.
 /// <c>OtherDiwansMayCreateDocuments</c> false reserves document creation to the Central Diwan
-/// (omitted means true).
+/// (omitted means true). <c>RequireCentralDiwanRouting</c> false lets movements between two
+/// ordinary departments bypass the Central Diwan (omitted means true).
 /// </summary>
 public sealed record UpdateInstitutionSettingsRequest(
     string InstitutionNameAr,
@@ -18,4 +19,5 @@ public sealed record UpdateInstitutionSettingsRequest(
     Guid? ResponsibleEmployeeId = null,
     string? CentralDiwanTransferReason = null,
     Guid? ArchiveDiwanDepartmentId = null,
-    bool OtherDiwansMayCreateDocuments = true);
+    bool OtherDiwansMayCreateDocuments = true,
+    bool RequireCentralDiwanRouting = true);

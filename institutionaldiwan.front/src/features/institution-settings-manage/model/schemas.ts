@@ -25,6 +25,8 @@ export const institutionSettingsSchema = z.object({
   archiveDiwanDepartmentId: z.string(),
   /** False reserves document creation to the Central Diwan. */
   otherDiwansMayCreateDocuments: z.boolean(),
+  /** False lets movements between two ordinary departments bypass the Central Diwan. */
+  requireCentralDiwanRouting: z.boolean(),
   centralDiwanTransferReason: z
     .string()
     .trim()

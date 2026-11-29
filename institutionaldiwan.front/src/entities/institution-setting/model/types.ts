@@ -13,6 +13,8 @@ export interface InstitutionSettingResponse {
   /** The department that keeps archived files; null while archiving stays with the owning department. */
   archiveDiwanDepartmentId: string | null
   otherDiwansMayCreateDocuments: boolean
+  /** When true, movements between two ordinary departments must pass through the Central Diwan. */
+  requireCentralDiwanRouting: boolean
   responsibleEmployeeId: string | null
   updatedAt: string
 }

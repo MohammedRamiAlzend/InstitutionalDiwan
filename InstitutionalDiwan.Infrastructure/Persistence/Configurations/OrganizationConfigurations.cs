@@ -84,6 +84,10 @@ public sealed class InstitutionSettingConfiguration : IEntityTypeConfiguration<I
             .HasColumnName("OtherDiwansMayCreateDocuments")
             .HasDefaultValue(true)
             .IsRequired();
+        builder.Property(x => x.RequireCentralDiwanRouting)
+            .HasColumnName("RequireCentralDiwanRouting")
+            .HasDefaultValue(true)
+            .IsRequired();
         builder.Property(x => x.ResponsibleEmployeeId).HasColumnName("ResponsibleEmployeeId");
         builder.Property(x => x.DriveDefaultQuotaBytes)
             .HasColumnName("DriveDefaultQuotaBytes")

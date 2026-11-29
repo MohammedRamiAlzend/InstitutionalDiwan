@@ -16,7 +16,7 @@ partial class DiwanDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261119091628_Add_Drive_Module";
+    public override string LastMigrationId => "20261125104953_Add_Require_Central_Diwan_Routing";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -4147,6 +4147,12 @@ partial class DiwanDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bit")
                     .HasDefaultValue(true)
                     .HasColumnName("OtherDiwansMayCreateDocuments");
+
+                b.Property<bool>("RequireCentralDiwanRouting")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bit")
+                    .HasDefaultValue(true)
+                    .HasColumnName("RequireCentralDiwanRouting");
 
                 b.Property<Guid?>("ResponsibleEmployeeId")
                     .HasColumnType("uniqueidentifier")

@@ -26,6 +26,9 @@ public sealed class InstitutionSetting : AggregateRoot<Guid>
     public Guid? ArchiveDiwanDepartmentId { get; private set; }
     // When false, only the Central Diwan creates documents; every other department receives them.
     public bool OtherDiwansMayCreateDocuments { get; private set; } = true;
+    // When true, every hop between two ordinary departments must pass through the Central Diwan.
+    // Off switches the routing checks to plain department-to-department delivery.
+    public bool RequireCentralDiwanRouting { get; private set; } = true;
     // FK → Employee.EmployeeId (InstitutionalDiwan.Domain.Entities.Identity.Employee)
     public Guid? ResponsibleEmployeeId { get; private set; }
 
@@ -166,6 +169,20 @@ public sealed class InstitutionSetting : AggregateRoot<Guid>
             return;
 
         OtherDiwansMayCreateDocuments = allowed;
+        UpdatedAt = utcNow ?? DateTime.UtcNow;
+    }
+
+    /// <summary>
+    /// Decides whether movements must pass through the Central Diwan. Off leaves the outer settings
+    /// untouched (the Central Diwan keeps its protections and archive routing) but lets every
+    /// department route directly to any other.
+    /// </summary>
+    public void SetRequireCentralDiwanRouting(bool required, DateTime? utcNow = null)
+    {
+        if (RequireCentralDiwanRouting == required)
+            return;
+
+        RequireCentralDiwanRouting = required;
         UpdatedAt = utcNow ?? DateTime.UtcNow;
     }
 

@@ -373,6 +373,7 @@ them, while listing, relabelling and (de)activation keep working.
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-11-25 | Buffy | `InstitutionSetting` gained `RequireCentralDiwanRouting` (default true) and `SetRequireCentralDiwanRouting`, so the mandatory Central Diwan hub can be switched off without clearing the hub designation. |
 | 2026-11-19 | Qoder | Drive Phase 1 (`plans/module-11-drive-backend.md`): `InstitutionSetting` gained `DriveDefaultQuotaBytes`/`DriveMaxFileSizeBytes`/`DriveAllowedExtensionsCsv` (5 GB / 200 MB defaults) + `UpdateDriveSettings`; `AuditEntityType` 20–24 (Drive space/item/version/permission/deletion-request), `NotificationType` 13–17 (Drive deletion + permission + edit-save), `FileStorageProvider.DriveSeaweedFsId = 2`, and `DomainErrors.Drive.MaxFileSizeInvalid`/`ExtensionsEmpty`/`StorageNotConfigured`. |
 | 2026-11-19 | Qoder | Drive Phase 0 (plan `plans/module-11-drive-backend.md`): added `Entities/Drive/` (7 entities + structural constants), `DomainErrors.Drive`, 7 Drive domain events, `Repositories/IDriveRepositories.cs`, the `Entities.Drive` global using, and permissions `DRIVE_USE`/`DRIVE_MANAGE` (25 codes). |
 | 2026-11-17 | Qoder | UI labels (plan `plans/ui-labels-edit-mode.md`, Phase 0): added `Entities/Ui/UiLabelOverride` (key/value replacement for a built-in UI label, key normalization + 150/200 length limits), `DomainErrors.UiLabel`, `IUiLabelOverrideRepository`, and `AuditEntityType.UiLabelOverrideId` (19). |
