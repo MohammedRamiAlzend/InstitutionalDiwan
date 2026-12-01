@@ -54,6 +54,7 @@ soft-deleted through `IsActive` so historical references survive.
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-12-01 | Buffy | Added the institution-wide leaves read: `ListInstitutionLeavesQuery` / `ListInstitutionLeavesQueryHandler` (year window, department with descendants, leave type, paid flag, text search, paging) and `EmployeeLeaveListItemResponse`, which resolves the employee, department and leave-type labels in three batch reads instead of per row. |
 | 2026-11-30 | Buffy | Phase 6 of `plans/employee-hr-basics.md`: dropped the legacy `JobTitleAr` from both commands, their validators, `EmployeeResponse` and the update handler; only `JobTitleId` (resolved to `jobTitleNameAr`) remains. |
 | 2026-11-30 | Buffy | Phase 4 of `plans/employee-hr-basics.md`: added the leave ledger — `RecordEmployeeLeaveCommand` (range, same-year and overlap rules, paid-entitlement ceiling), `DeleteEmployeeLeaveCommand`, `ListEmployeeLeavesQuery`, `GetEmployeeLeaveSummaryQuery` (year resolved in `DefaultTimezone`), the response models, and `paidLeaveOverride` on the update command. |
 | 2026-11-30 | Buffy | Phase 3 of `plans/employee-hr-basics.md`: create writes the appointment line, update appends a line on a department change, and `TransferEmployeeCommand` + `GetEmployeeTransfersQuery` back the new transfer endpoint pair. |

@@ -14,6 +14,7 @@ import { InstitutionSettingsPage } from '@/pages/institution-settings'
 import { UsersPage } from '@/pages/users'
 import { RolesPage } from '@/pages/roles'
 import { EmployeesPage } from '@/pages/employees'
+import { LeavesPage } from '@/pages/leaves'
 import { DocumentSchemasPage } from '@/pages/document-schemas'
 import { NumberingPage } from '@/pages/numbering'
 import { AuditPage } from '@/pages/audit'
@@ -48,6 +49,7 @@ export function AppRouter() {
             <Route path={ROUTES.USERS} element={<UsersPage />} />
             <Route path={ROUTES.ROLES} element={<RolesPage />} />
             <Route path={ROUTES.EMPLOYEES} element={<EmployeesPage />} />
+            <Route path={ROUTES.LEAVES} element={<LeavesPage />} />
             <Route path={ROUTES.NUMBERING} element={<NumberingPage />} />
             <Route path={ROUTES.DOCUMENT_SCHEMAS} element={<DocumentSchemasPage />} />
             <Route path={ROUTES.LOOKUPS} element={<LookupsPage />} />

@@ -3,6 +3,7 @@ import {
   Archive,
   BookMarked,
   Bug,
+  CalendarDays,
   Contact,
   Building2,
   FileText,
@@ -159,6 +160,28 @@ export const SHELL_NAV_GROUPS: readonly ShellNavGroup[] = [
     ],
   },
   {
+    id: 'hr',
+    labelKey: 'nav.group.hr',
+    items: [
+      {
+        id: 'employees',
+        labelKey: 'nav.employees',
+        to: ROUTES.EMPLOYEES,
+        icon: IdCard,
+        permission: Permissions.EmployeeView,
+        available: true,
+      },
+      {
+        id: 'leaves',
+        labelKey: 'nav.leaves',
+        to: ROUTES.LEAVES,
+        icon: CalendarDays,
+        permission: Permissions.EmployeeView,
+        available: true,
+      },
+    ],
+  },
+  {
     id: 'access',
     labelKey: 'nav.group.access',
     items: [
@@ -176,14 +199,6 @@ export const SHELL_NAV_GROUPS: readonly ShellNavGroup[] = [
         to: ROUTES.ROLES,
         icon: ShieldCheck,
         permission: Permissions.RoleManage,
-        available: true,
-      },
-      {
-        id: 'employees',
-        labelKey: 'nav.employees',
-        to: ROUTES.EMPLOYEES,
-        icon: IdCard,
-        permission: Permissions.EmployeeView,
         available: true,
       },
     ],

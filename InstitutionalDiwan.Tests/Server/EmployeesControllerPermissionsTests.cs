@@ -31,6 +31,7 @@ public sealed class EmployeesControllerPermissionsTests
     [InlineData(nameof(EmployeesController.ListTransfers))]
     [InlineData(nameof(EmployeesController.ListLeaves))]
     [InlineData(nameof(EmployeesController.GetLeaveSummary))]
+    [InlineData(nameof(EmployeesController.ListAllLeaves))]
     public void Reads_RequireEmployeeView(string action) =>
         Assert.Equal(new[] { Permissions.EmployeeView }, PoliciesOf(Controller.GetMethod(action)!));
 

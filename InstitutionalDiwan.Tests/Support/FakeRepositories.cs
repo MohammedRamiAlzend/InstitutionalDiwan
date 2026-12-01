@@ -118,6 +118,12 @@ internal sealed class FakeEmployeeRepository : IEmployeeRepository
             employee.NationalId == nationalId &&
             (excludeEmployeeId is null || employee.EmployeeId != excludeEmployeeId)));
 
+    public Task<IReadOnlyList<Employee>> ListByIdsAsync(
+        IReadOnlyCollection<Guid> employeeIds,
+        CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<Employee>>(
+            Employees.Where(employee => employeeIds.Contains(employee.EmployeeId)).ToList());
+
     public void Add(Employee employee) => Employees.Add(employee);
 }
 
@@ -140,6 +146,69 @@ internal sealed class FakeEmployeeTransferRepository : IEmployeeTransferReposito
 internal sealed class FakeEmployeeLeaveRepository : IEmployeeLeaveRepository
 {
     public List<EmployeeLeave> Leaves { get; } = new();
+
+    /// <summary>Optional employees, so the paged read can filter by department and search by name.</summary>
+    public FakeEmployeeRepository? Employees { get; set; }
+
+    /// <summary>Paid flag per leave type; a type missing here counts as unpaid.</summary>
+    public Dictionary<int, bool> PaidLeaveTypes { get; } = new();
+
+    /// <summary>The department ids the last paged read was asked for, so a test can assert the resolution.</summary>
+    public IReadOnlyCollection<Guid>? LastDepartmentIds { get; private set; }
+
+    public Task<PagedList<EmployeeLeave>> ListPagedAsync(
+        PageRequest page,
+        DateTime? fromDate = null,
+        DateTime? toDate = null,
+        IReadOnlyCollection<Guid>? departmentIds = null,
+        int? leaveTypeId = null,
+        bool? isPaid = null,
+        CancellationToken cancellationToken = default)
+    {
+        LastDepartmentIds = departmentIds;
+
+        var query = Leaves.AsEnumerable();
+
+        if (fromDate is { } from)
+            query = query.Where(leave => leave.StartDate >= from.Date);
+
+        if (toDate is { } to)
+            query = query.Where(leave => leave.StartDate <= to.Date);
+
+        if (departmentIds is not null)
+        {
+            var known = Employees?.Employees ?? new List<Employee>();
+            query = query.Where(leave => known.Any(employee =>
+                employee.EmployeeId == leave.EmployeeId && departmentIds.Contains(employee.DepartmentId)));
+        }
+
+        if (leaveTypeId is { } typeId)
+            query = query.Where(leave => leave.LeaveTypeId == typeId);
+
+        if (isPaid is { } paid)
+            query = query.Where(leave =>
+                PaidLeaveTypes.TryGetValue(leave.LeaveTypeId, out var value) && value == paid);
+
+        if (page.NormalizedSearch is { } search)
+        {
+            var known = Employees?.Employees ?? new List<Employee>();
+            query = query.Where(leave =>
+                (leave.Note?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                known.Any(employee =>
+                    employee.EmployeeId == leave.EmployeeId &&
+                    (employee.FullNameAr.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                     (employee.EmployeeNumber?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false))));
+        }
+
+        query = page.SortDescending
+            ? query.OrderByDescending(leave => leave.StartDate)
+            : query.OrderBy(leave => leave.StartDate);
+
+        var totalCount = query.Count();
+        return Task.FromResult(new PagedList<EmployeeLeave>(
+            query.Skip(page.Skip).Take(page.Take).ToList(),
+            totalCount));
+    }
 
     public Task<EmployeeLeave?> GetByIdAsync(
         Guid employeeLeaveId,

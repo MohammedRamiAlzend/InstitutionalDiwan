@@ -72,5 +72,18 @@ internal sealed class EmployeeRepository : IEmployeeRepository
                         (excludeEmployeeId == null || employee.EmployeeId != excludeEmployeeId),
             cancellationToken);
 
+    public async Task<IReadOnlyList<Employee>> ListByIdsAsync(
+        IReadOnlyCollection<Guid> employeeIds,
+        CancellationToken cancellationToken = default)
+    {
+        if (employeeIds.Count == 0)
+            return Array.Empty<Employee>();
+
+        return await _context.Employees
+            .AsNoTracking()
+            .Where(employee => employeeIds.Contains(employee.EmployeeId))
+            .ToListAsync(cancellationToken);
+    }
+
     public void Add(Employee employee) => _context.Employees.Add(employee);
 }

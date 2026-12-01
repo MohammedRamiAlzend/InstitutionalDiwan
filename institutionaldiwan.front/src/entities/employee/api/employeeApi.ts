@@ -1,6 +1,8 @@
 import { httpClient } from '@/shared/api'
 import type { PagedResult } from '@/shared/types'
 import type {
+  EmployeeLeaveListItemResponse,
+  EmployeeLeaveListParams,
   EmployeeLeaveResponse,
   EmployeeLeaveSummaryResponse,
   EmployeeListParams,
@@ -51,6 +53,31 @@ export const employeeApi = {
     const { data } = await httpClient.get<EmployeeLeaveResponse[]>(
       `/employees/${employeeId}/leaves`,
       { params: { year } },
+    )
+    return data
+  },
+
+  leaveList: async (
+    params: EmployeeLeaveListParams,
+  ): Promise<PagedResult<EmployeeLeaveListItemResponse>> => {
+    const { data } = await httpClient.get<PagedResult<EmployeeLeaveListItemResponse>>(
+      '/employees/leaves',
+      {
+        params: {
+          page: params.page,
+          pageSize: params.pageSize,
+          year: params.year,
+          departmentId: params.departmentId || undefined,
+          includeSubDepartments: params.departmentId
+            ? (params.includeSubDepartments ?? true)
+            : undefined,
+          leaveTypeId: params.leaveTypeId,
+          isPaid: params.isPaid,
+          search: params.search?.trim() || undefined,
+          sortBy: params.sortBy,
+          sortDescending: params.sortDescending,
+        },
+      },
     )
     return data
   },

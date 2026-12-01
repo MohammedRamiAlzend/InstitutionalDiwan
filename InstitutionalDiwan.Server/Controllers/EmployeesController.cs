@@ -308,6 +308,64 @@ public sealed class EmployeesController : ControllerBase
         return result.ToActionResult();
     }
 
+    /// <summary>Lists a page of leaves across every employee.</summary>
+    /// <remarks>
+    /// The institution-wide leaves grid: every recorded leave, newest start date first, with the
+    /// employee, their department and the leave-type label. A year filter keeps the leaves that start
+    /// in that calendar year, the department filter can cover its descendants, and the paid filter
+    /// reads the leave type's paid flag. The search covers the Arabic name, the employee number and
+    /// the note. Requires the <c>EMPLOYEE_VIEW</c> permission.
+    /// </remarks>
+    /// <param name="page">Page number (integer, optional, 1-based). Example: <c>2</c>.</param>
+    /// <param name="pageSize">Rows per page (integer, optional, 1-100). Example: <c>20</c>.</param>
+    /// <param name="year">Calendar year of the leave start date (integer, optional; omitting it keeps every year). Example: <c>2026</c>.</param>
+    /// <param name="departmentId">Restricts the page to the employees of one department (GUID, optional). Example: <c>e7a62f43-9b82-4d01-8c2e-7ab91e506d42</c>.</param>
+    /// <param name="includeSubDepartments">When true, the department filter also covers every descendant (boolean, optional, default true). Example: <c>true</c>.</param>
+    /// <param name="leaveTypeId">Leave-type lookup id from <c>leave-types</c> (integer, optional). Example: <c>1</c>.</param>
+    /// <param name="isPaid">true for paid days, false for unpaid ones (boolean, optional). Example: <c>true</c>.</param>
+    /// <param name="search">Employee name, employee number or note search term (string, optional). Example: <c>أحمد</c>.</param>
+    /// <param name="sortBy">Sort column: startDate (default), days, createdAt (string, optional). Example: <c>days</c>.</param>
+    /// <param name="sortDescending">Sort descending; startDate is descending unless this is false (boolean, optional, default true). Example: <c>false</c>.</param>
+    /// <param name="cancellationToken">Request cancellation token (optional).</param>
+    /// <response code="200">One page of leaves with the paging counters.</response>
+    /// <response code="401">The token is missing, expired, or invalid.</response>
+    /// <response code="403">The token does not carry the EMPLOYEE_VIEW permission.</response>
+    [HttpGet("leaves")]
+    [Authorize(Policy = Permissions.EmployeeView)]
+    [EndpointSummary("Lists a page of leaves across every employee.")]
+    [EndpointDescription("Lists a page of leaves across every employee, newest start date first, with the employee, department and leave-type labels. Filters by year, department (optionally with descendants), leave type and paid flag, and searches the employee name, employee number and note. Requires the EMPLOYEE_VIEW permission. Responses: 200 (One page of leaves with the paging counters.), 401 (The token is missing, expired, or invalid.), 403 (The token does not carry the EMPLOYEE_VIEW permission.)")]
+    [Produces("application/json", Type = typeof(PagedResult<EmployeeLeaveListItemResponse>))]
+    [ProducesResponseType<PagedResult<EmployeeLeaveListItemResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> ListAllLeaves(
+        [Description("Page number (integer, optional, 1-based). Example: 2.")] [FromQuery] int page = 1,
+        [Description("Rows per page (integer, optional, 1-100). Example: 20.")] [FromQuery] int pageSize = 20,
+        [Description("Calendar year of the leave start date (integer, optional; omitting it keeps every year). Example: 2026.")] [FromQuery] int? year = null,
+        [Description("Restricts the page to the employees of one department (GUID, optional). Example: e7a62f43-9b82-4d01-8c2e-7ab91e506d42.")] [FromQuery] Guid? departmentId = null,
+        [Description("When true, the department filter also covers every descendant (boolean, optional, default true). Example: true.")] [FromQuery] bool includeSubDepartments = true,
+        [Description("Leave-type lookup id from leave-types (integer, optional). Example: 1.")] [FromQuery] int? leaveTypeId = null,
+        [Description("true for paid days, false for unpaid ones (boolean, optional). Example: true.")] [FromQuery] bool? isPaid = null,
+        [Description("Employee name, employee number or note search term (string, optional). Example: أحمد.")] [FromQuery] string? search = null,
+        [Description("Sort column: startDate (default), days, createdAt (string, optional). Example: days.")] [FromQuery] string? sortBy = null,
+        [Description("Sort descending; startDate is descending unless this is false (boolean, optional, default true). Example: false.")] [FromQuery] bool sortDescending = true,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(new ListInstitutionLeavesQuery(
+            page,
+            pageSize,
+            year,
+            departmentId,
+            includeSubDepartments,
+            leaveTypeId,
+            isPaid,
+            search,
+            sortBy,
+            sortDescending), cancellationToken);
+
+        return result.ToActionResult();
+    }
+
     /// <summary>Records one leave of an employee.</summary>
     /// <remarks>
     /// Days are inclusive of both dates and the leave must stay inside one calendar year in the

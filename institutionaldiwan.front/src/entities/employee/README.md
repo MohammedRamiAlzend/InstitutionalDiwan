@@ -37,6 +37,7 @@ Models Module 02 `Employee` (`EmployeeResponse`) as its own entity slice; writes
 ## Change Log
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-12-01 | Buffy | `EmployeeLeaveListItemResponse` / `EmployeeLeaveListParams`, `employeeApi.leaveList` (`GET /api/employees/leaves`) and `useEmployeeLeaveList` with its `leaveList` query key. |
 | 2026-11-30 | Buffy | Phase 4 of `plans/employee-hr-basics.md`: added `EmployeeLeaveResponse`/`EmployeeLeaveSummaryResponse`, `employeeApi.leaves`/`leaveSummary`, the `leaves`/`leaveSummary` keys and the two hooks; `EmployeeResponse` carries `paidLeaveOverride`. |
 | 2026-11-30 | Buffy | Phase 3 of `plans/employee-hr-basics.md`: added `EmployeeTransferResponse`, `employeeApi.transfers`, the `transfers(employeeId)` query key and `useEmployeeTransfers`. |
 | 2026-11-30 | Buffy | Phase 6 of `plans/employee-hr-basics.md`: `EmployeeResponse` no longer carries the legacy `jobTitleAr`; job titles come from `jobTitleNameAr`.

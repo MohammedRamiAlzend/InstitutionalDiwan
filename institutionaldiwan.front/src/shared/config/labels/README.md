@@ -79,6 +79,8 @@ defaults in code means a failed or absent labels fetch never breaks the interfac
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-12-01 | Buffy | Added `nav.group.hr` («الموارد البشرية»), the header of the new sidebar group that holds the HR items («الموظفون» and «الإجازات»); catalogue now 3498 keys, the 31 `drive.*` orphan warnings unchanged. |
+| 2026-12-01 | Buffy | Added the institution-wide leaves grid labels: the 28 `leaves.*` keys (columns, pay badges, the four filters, search placeholder and empty states) plus `nav.leaves` and `page.leaves.title`/`.description`; catalogue now 3497 keys, the 31 `drive.*` orphan warnings unchanged. |
 | 2026-11-29 | Buffy | Added the 21 `error.systemtransfer.*` messages for the institution settings transfer package (format/version, unresolved references, pristine-target and guard errors). |
 | 2026-11-25 | Buffy | Added `institution.routing.label` / `institution.routing.description` for the central-routing checkbox. |
 | 2026-11-23 | Buffy | Added the Drive image-editor labels (`drive.image.*`: rotate/flip/crop/reset/save, hints, loading and the encode failure). |

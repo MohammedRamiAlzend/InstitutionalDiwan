@@ -43,6 +43,8 @@ entrances and colour transitions with it — from the display-settings dialog or
 | Module 09 audit navigation | «سجل التدقيق» available under الرقابة والتدقيق for `AUDIT_VIEW`; verified for both a manager and a view-only role. |
 | Department badge / SignalR bell | Pending their slices. |
 ## 6. Change Log
+- 2026-12-01: Split HR out of «إدارة الوصول» into its own `hr` group («الموارد البشرية», `nav.group.hr`) placed after «التنظيم»; «الموظفون» and «الإجازات» moved there, and the access group keeps «المستخدمون» and «الأدوار» only.
+- 2026-12-01: Added the «الإجازات» item (`CalendarDays`, `EMPLOYEE_VIEW`) to the access group, right after «الموظفون», so the leaves grid has its own sidebar destination.
 - 2026-11-22: «الملفات» is no longer the last entry inside «المراسلات». `shell-nav.ts` gained `ShellNavGroup.standalone` and a `files` group (`nav.group.files`) placed right after «نظرة عامة»; `AppSidebar` renders standalone groups without a collapsible header, closes them with a hairline, and drops the «طي المجموعة» menu entry for their items. Browser verification pending manual login.
 - 2026-11-18: UI labels Phase 4 (ب5-متبقٍ): `DocumentsRegisterNav`'s registers aria-label resolves through `t()` (`shell.register-nav-aria`).
 - 2026-11-17: UI labels, Phase 3 (`plans/ui-labels-edit-mode.md`): the shell menu (refresh, density, motion, tutorial, label-edit, settings), the label-edit banner, the mobile-overlay/main aria-labels, the account menu (`AppHeader`), and the whole settings dialog (`SettingsDialog`) now read their text from the catalog via `t()` (`shell.*`, `account.*`, `settings.*`, `common.action.close`). No hardcoded Arabic chrome remains in these components.

@@ -62,6 +62,7 @@ export const ROUTES = {
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-12-01 | Buffy | `ROUTES.LEAVES = '/leaves'`, `nav.leaves`, `page.leaves.*` and the `leaves.*` Arabic labels of the institution-wide leaves grid. |
 | 2026-11-20 | Qoder | Module 11 front-end Phase 0 (`plans/module-11-drive-frontend.md`): added `driveIds.ts` (the eight `DRIVE_*` enum ID maps + `DRIVE_STORAGE_PROVIDER_ID`, mirroring `DriveCatalog.cs`) and `driveLimits.ts` (`DEFAULT_DRIVE_QUOTA_BYTES`/`MAX_FILE_BYTES`/`ALLOWED_EXTENSIONS` + `driveFileRejection`, mirroring `InstitutionSetting.cs:43-46` because `GET /drive/settings` is `DRIVE_MANAGE`-only), both exported through the barrel. No Drive route/UI yet. |
 | 2026-11-29 | Buffy | Added `SystemTransferManage: 'SYSTEM_TRANSFER_MANAGE'` (26 codes) to mirror the API, together with the 21 `SystemTransfer.*` Arabic error messages; no transfer route or screen yet (plan `plans/institution-settings-transfer.md`, Phases 0–1). |
 | 2026-11-19 | Qoder | Drive Phase 0 (`plans/module-11-drive-backend.md`): `permissions.ts` gained `DriveUse: 'DRIVE_USE'` and `DriveManage: 'DRIVE_MANAGE'` (25 codes), mirroring the API catalog; `knowledge.md` permission table updated in the same turn. No Drive routes/UI yet. |

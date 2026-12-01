@@ -68,6 +68,12 @@ public interface IEmployeeRepository
         string nationalId,
         Guid? excludeEmployeeId = null,
         CancellationToken cancellationToken = default);
+
+    /// <summary>Loads several employees in one read, so a page of leaves needs no N+1 query.</summary>
+    Task<IReadOnlyList<Employee>> ListByIdsAsync(
+        IReadOnlyCollection<Guid> employeeIds,
+        CancellationToken cancellationToken = default);
+
     void Add(Employee employee);
 }
 
@@ -79,6 +85,20 @@ public interface IEmployeeLeaveRepository
     /// <summary>Every leave of one employee ordered by start date descending.</summary>
     Task<IReadOnlyList<EmployeeLeave>> ListByEmployeeAsync(
         Guid employeeId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// One page of leaves across every employee, filtered by the start-date window, the employees'
+    /// departments, the leave type and whether the days are paid, plus a text search over the
+    /// employee's Arabic name/number and the leave note.
+    /// </summary>
+    Task<PagedList<EmployeeLeave>> ListPagedAsync(
+        PageRequest page,
+        DateTime? fromDate = null,
+        DateTime? toDate = null,
+        IReadOnlyCollection<Guid>? departmentIds = null,
+        int? leaveTypeId = null,
+        bool? isPaid = null,
         CancellationToken cancellationToken = default);
 
     /// <summary>True when another leave of the employee overlaps the given inclusive range.</summary>

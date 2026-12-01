@@ -193,6 +193,7 @@ plain JSON array.
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-12-01 | Buffy | `GET /api/employees/leaves` (`ListAllLeaves`) lists every employee's leaves under `EMPLOYEE_VIEW`, with full OpenAPI documentation for each query parameter and the paged response type. |
 | 2026-11-29 | Buffy | Added `DELETE /api/departments/{departmentId}/permanent` to `DepartmentsController` (200/404/409 with summary, description and a parameter example). It deletes a department only when nothing is linked; `DELETE /{id}` keeps meaning deactivation. |
 | 2026-11-30 | Buffy | Phase 6 of `plans/employee-hr-basics.md`: the employee create/update bodies and their OpenAPI tables no longer list `jobTitleAr`; the job title is `jobTitleId` only. |
 | 2026-11-30 | Buffy | Phase 5 of `plans/employee-hr-basics.md`: `EmployeesController` now requires authentication at class level, the five read actions (`List`, `GetById`, `ListTransfers`, `ListLeaves`, `GetLeaveSummary`) carry `EMPLOYEE_VIEW`, every write keeps `EMPLOYEE_MANAGE`, and `IdentityOptionsController` also accepts `EMPLOYEE_VIEW` for its department and employee pickers. |

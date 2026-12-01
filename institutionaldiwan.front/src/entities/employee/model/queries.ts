@@ -2,6 +2,8 @@ import { useQuery, type UseQueryOptions } from '@tanstack/react-query'
 import type { PagedResult } from '@/shared/types'
 import { employeeApi } from '../api/employeeApi'
 import type {
+  EmployeeLeaveListItemResponse,
+  EmployeeLeaveListParams,
   EmployeeLeaveResponse,
   EmployeeLeaveSummaryResponse,
   EmployeeListParams,
@@ -21,6 +23,9 @@ export const employeeKeys = {
     [...employeeKeys.all, 'leaves', employeeId, year] as const,
   leaveSummary: (employeeId: string, year: number) =>
     [...employeeKeys.all, 'leave-summary', employeeId, year] as const,
+  leaveLists: () => [...employeeKeys.all, 'leave-list'] as const,
+  leaveList: (params: EmployeeLeaveListParams) =>
+    [...employeeKeys.leaveLists(), params] as const,
 }
 
 type EnabledOptions<T> = Partial<Pick<UseQueryOptions<T>, 'enabled'>>
@@ -65,6 +70,20 @@ export function useEmployeeLeaves(
     staleTime: 30 * 1000,
     ...options,
     enabled: Boolean(employeeId) && (options?.enabled ?? true),
+  })
+}
+
+/** Paged leaves across every employee, with the year/department/type filters (EMPLOYEE_VIEW). */
+export function useEmployeeLeaveList(
+  params: EmployeeLeaveListParams,
+  options?: EnabledOptions<PagedResult<EmployeeLeaveListItemResponse>>,
+) {
+  return useQuery({
+    queryKey: employeeKeys.leaveList(params),
+    queryFn: () => employeeApi.leaveList(params),
+    placeholderData: (previous) => previous,
+    staleTime: 60 * 1000,
+    ...options,
   })
 }
 

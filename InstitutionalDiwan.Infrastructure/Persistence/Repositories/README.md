@@ -103,6 +103,7 @@ Concrete EF Core implementations of the repository interfaces declared in
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-12-01 | Buffy | `EmployeeLeaveRepository.ListPagedAsync` (start-date window, department through the employee's current department, leave type, paid flag via `LEAVE_TYPES`, name/number/note `LIKE`, paged) and `EmployeeRepository.ListByIdsAsync` for the batch label lookup. |
 | 2026-11-29 | Buffy | `DepartmentRepository` gained `HasChildrenAsync`, `IsInUseAsync` and `Remove` for the permanently-delete API. `IsInUseAsync` is model-driven: it counts every `*DepartmentId` column in EF metadata (not just configured foreign keys, which employees and documents do not have) and leaves out `AuditLog.ActorDepartmentId`. |
 | 2026-11-19 | Qoder | Drive Phase 2: `DriveDeletionRequestRepository.ListPagedAsync` gained an optional `reviewerUserId` filter — a SQL join chain (item → active owner → active department head) restricts a head's inbox to the requests they may review, mirroring `GetDeletionApproverAsync`; ADMIN passes null to see all. |
 | 2026-11-19 | Qoder | Drive Phase 1 (`plans/module-11-drive-backend.md`): added `DriveRepositories.cs` (7 repositories), `DriveTreeQuery.cs` (provider-aware recursive CTEs for ancestors/max-depth), and `DriveItemAccessQuery.cs` (`WhereAccessibleBy` — the SQL mirror of `DriveAccessEvaluator` using a bounded join chain). All registered in DI; covered by `DriveRepositoryTests` and `DriveAccessEvaluatorTests` (evaluator↔query parity). |

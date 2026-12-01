@@ -19,6 +19,7 @@ export const ROUTES = {
   USERS: '/users',
   ROLES: '/roles',
   EMPLOYEES: '/employees',
+  LEAVES: '/leaves',
   NUMBERING: '/numbering',
   DOCUMENT_SCHEMAS: '/document-schemas',
   AUDIT: '/audit',

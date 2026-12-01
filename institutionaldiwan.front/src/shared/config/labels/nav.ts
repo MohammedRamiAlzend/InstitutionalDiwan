@@ -9,6 +9,7 @@ export const NAV_LABELS = {
   'nav.group.files': 'الملفات',
   'nav.group.correspondence': 'المراسلات',
   'nav.group.organization': 'التنظيم',
+  'nav.group.hr': 'الموارد البشرية',
   'nav.group.access': 'إدارة الوصول',
   'nav.group.governance': 'الرقابة والتدقيق',
 
@@ -26,6 +27,7 @@ export const NAV_LABELS = {
   'nav.users': 'المستخدمون',
   'nav.roles': 'الأدوار والصلاحيات',
   'nav.employees': 'الموظفون',
+  'nav.leaves': 'الإجازات',
   'nav.numbering': 'الترقيم',
   'nav.document-schemas': 'مخططات الحقول',
   'nav.lookups': 'الجداول المرجعية',

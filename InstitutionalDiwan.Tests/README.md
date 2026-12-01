@@ -142,6 +142,7 @@ indexes) runs against a private SQLite in-memory database through `Support/TestC
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-12-01 | Buffy | `EmployeeLeaveListTests` (6 tests: year and labels, paid filter, department descendants, search by name and note, paging order, out-of-range year) plus `FakeEmployeeRepository.ListByIdsAsync`, `FakeEmployeeLeaveRepository.ListPagedAsync` and the `ListAllLeaves` case in `EmployeesControllerPermissionsTests`. |
 | 2026-11-30 | Buffy | `EmployeeLookupSeederTests` and `SeedingPipelineTests` now expect 38 seeded job titles (the generic ten plus the 28 judicial/administrative titles at ids 1001–1028). 1445 tests pass. |
 | 2026-11-30 | Buffy | Phase 6 of `plans/employee-hr-basics.md`: `EmployeeSeederTests` and `SeedingModeTests` now seed the job-title/contract-type catalogs before employees and assert `JobTitleId` instead of the dropped `JobTitleAr`; command tests no longer pass a free-text title. 1445 tests pass. |
 | 2026-11-30 | Buffy | Phase 5 of `plans/employee-hr-basics.md`: added `Server/EmployeesControllerPermissionsTests` (read actions require `EMPLOYEE_VIEW`, writes `EMPLOYEE_MANAGE`, no anonymous access) and moved the permission counts to 27 codes / 29 grants (`PermissionAuthorizationHandlerTests`, `PermissionSeederTests`, `RoleSeederTests`, `SeedingPipelineTests`). 1445 tests pass. |

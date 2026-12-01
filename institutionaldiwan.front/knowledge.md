@@ -620,6 +620,13 @@ write (`POST`, `PUT`, `DELETE`, the transfer and leave writes, activate) require
 - `GET /api/employees/{id}/leaves/summary?year=` — `{ year, entitledDays, usedPaidDays,
   remainingPaidDays, unpaidDays, leaves[] }`; `year` defaults to the current year in
   `defaultTimezone`; the entitlement is `paidLeaveOverride ?? institution default ?? 15`.
+- `GET /api/employees/leaves?page&pageSize&year&departmentId&includeSubDepartments&leaveTypeId&isPaid&search&sortBy&sortDescending`
+  — the institution-wide grid behind `/leaves`: every employee's leaves, newest start first, each
+  row carrying `employeeNameAr`, `employeeNumber`, `departmentId`/`departmentNameAr`,
+  `leaveTypeNameAr` and `isPaid` so no per-row request is needed. `year` keeps the leaves whose
+  start date falls inside that calendar year, `includeSubDepartments` defaults to true, and
+  `search` covers the Arabic name, the employee number and the note. `sortBy` accepts `startDate`
+  (default), `days` and `createdAt`. `EMPLOYEE_VIEW` only — the page is read-only.
 - `DELETE /api/employees/{id}/leaves/{leaveId}` — deletes one leave of that employee (404 otherwise).
 - `PUT /api/employees/{id}` accepts `paidLeaveOverride?` (≥ 15, `null` clears it, 400
   `Identity.PaidLeaveBelowMinimum`). `PUT /api/institution-settings` carries
