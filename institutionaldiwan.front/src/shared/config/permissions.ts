@@ -1,6 +1,6 @@
 /**
  * Canonical permission codes — must match the API's
- * `InstitutionalDiwan.Domain/Common/Permissions.cs` exactly (26 codes).
+ * `InstitutionalDiwan.Domain/Common/Permissions.cs` exactly (27 codes).
  */
 export const Permissions = {
   DocumentView: 'DOCUMENT_VIEW',
@@ -14,6 +14,8 @@ export const Permissions = {
   DepartmentManage: 'DEPARTMENT_MANAGE',
   RoleManage: 'ROLE_MANAGE',
   UserManage: 'USER_MANAGE',
+  /** Read employee records, their department history and their leave ledger. */
+  EmployeeView: 'EMPLOYEE_VIEW',
   EmployeeManage: 'EMPLOYEE_MANAGE',
   AccessGrantManage: 'ACCESS_GRANT_MANAGE',
   ReportView: 'REPORT_VIEW',

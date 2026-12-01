@@ -10,13 +10,16 @@ internal sealed class ListEmployeesQueryHandler
 {
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IDepartmentRepository _departmentRepository;
+    private readonly ILookupRepository _lookupRepository;
 
     public ListEmployeesQueryHandler(
         IEmployeeRepository employeeRepository,
-        IDepartmentRepository departmentRepository)
+        IDepartmentRepository departmentRepository,
+        ILookupRepository lookupRepository)
     {
         _employeeRepository = employeeRepository;
         _departmentRepository = departmentRepository;
+        _lookupRepository = lookupRepository;
     }
 
     public async Task<Result<PagedResult<EmployeeResponse>>> Handle(
@@ -27,8 +30,23 @@ internal sealed class ListEmployeesQueryHandler
         var departmentIds = await ResolveDepartmentIdsAsync(request, cancellationToken);
         var employees = await _employeeRepository.ListPagedAsync(page, departmentIds, cancellationToken);
 
+        // One read per catalog keeps the labels in the page without an N+1 query.
+        var jobTitles = (await _lookupRepository.ListAsync(
+                EmployeeLookups.JobTitleCatalog, includeInactive: true, cancellationToken))
+            .ToDictionary(entry => entry.Id, entry => entry.DescAr);
+        var contractTypes = (await _lookupRepository.ListAsync(
+                EmployeeLookups.ContractTypeCatalog, includeInactive: true, cancellationToken))
+            .ToDictionary(entry => entry.Id, entry => entry.DescAr);
+
         return Result.Success(new PagedResult<EmployeeResponse>(
-            employees.Items.Select(EmployeeResponse.From).ToList(),
+            employees.Items.Select(employee => EmployeeResponse.From(
+                employee,
+                employee.JobTitleId is { } jobTitleId && jobTitles.TryGetValue(jobTitleId, out var jobTitleNameAr)
+                    ? jobTitleNameAr
+                    : null,
+                employee.ContractTypeId is { } contractTypeId && contractTypes.TryGetValue(contractTypeId, out var contractTypeNameAr)
+                    ? contractTypeNameAr
+                    : null)).ToList(),
             page.NormalizedPage,
             page.NormalizedPageSize,
             employees.TotalCount));

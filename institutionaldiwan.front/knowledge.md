@@ -120,7 +120,8 @@ source of truth: `src/shared/config/permissions.ts`.
 | `DEPARTMENT_MANAGE` | Departments + institution settings |
 | `ROLE_MANAGE` | Roles + permission catalog |
 | `USER_MANAGE` | Users, roles on users, department assignments |
-| `EMPLOYEE_MANAGE` | Employees |
+| `EMPLOYEE_VIEW` | Employee records, transfer history and leave ledger (employee grid and department rosters) |
+| `EMPLOYEE_MANAGE` | Create/update/deactivate employees, transfers, leave writes, and employee pickers |
 | `ACCESS_GRANT_MANAGE` | Per-document access grants |
 | `REPORT_VIEW` | Reserved |
 | `LOOKUP_MANAGE` | Mutating reference catalogs |
@@ -552,13 +553,13 @@ Minimal picker reads; each requires **one** of the listed exact permission polic
 exposes full contact data, role permissions, or management rights:
 
 - `GET /api/identity-options/departments` → `{ departmentId, code, nameAr, isActive }`;
-  `USER_MANAGE` **or** `EMPLOYEE_MANAGE` **or** `DEPARTMENT_MANAGE` **or** `DOCUMENT_CREATE`
-  **or** `DOCUMENT_EDIT`.
+  `USER_MANAGE` **or** `EMPLOYEE_VIEW` **or** `EMPLOYEE_MANAGE` **or** `DEPARTMENT_MANAGE`
+  **or** `DOCUMENT_CREATE` **or** `DOCUMENT_EDIT`.
 - `GET /api/identity-options/roles` → `{ roleId, code, nameAr, isActive }` (inactive included);
   `USER_MANAGE` **or** `ROLE_MANAGE`.
 - `GET /api/identity-options/employees?page&pageSize&search` and
   `GET /api/identity-options/employees/{employeeId}` → `{ employeeId, fullNameAr, employeeNumber, isActive }`;
-  `USER_MANAGE` **or** `DEPARTMENT_MANAGE` **or** `EMPLOYEE_MANAGE`.
+  `USER_MANAGE` **or** `DEPARTMENT_MANAGE` **or** `EMPLOYEE_VIEW` **or** `EMPLOYEE_MANAGE`.
 - `GET /api/identity-options/users?page&pageSize&search` →
   `{ userId, username, isActive }` (paged envelope; inactive included for labelling);
   `USER_MANAGE` **or** `ACCESS_GRANT_MANAGE` **or** `DOCUMENT_EDIT`. It is the picker for document
@@ -580,7 +581,8 @@ be deactivated (`Identity.SystemRoleProtected`); EF limits are code 100, names 1
 
 ### Employees — `/api/employees`
 
-All endpoints require `EMPLOYEE_MANAGE`.
+Reading (`GET` list, `{id}`, `transfers`, `leaves`, `leaves/summary`) requires `EMPLOYEE_VIEW`; every
+write (`POST`, `PUT`, `DELETE`, the transfer and leave writes, activate) requires `EMPLOYEE_MANAGE`.
 
 - `GET /api/employees?page&pageSize&search&departmentId&includeSubDepartments&sortBy&sortDescending`
   — paged result; `search` matches the Arabic name, English name, and employee number;
@@ -589,14 +591,51 @@ All endpoints require `EMPLOYEE_MANAGE`.
   page, not 404). `sortBy` accepts `fullNameAr` (default), `employeeNumber`, `createdAt`, `isActive`.
 - `GET /api/employees/{id}` — single employee.
 - `POST /api/employees` / `PUT /api/employees/{id}` — body
-  `{ fullNameAr, departmentId, employeeNumber?, fullNameEn?, jobTitleAr?, email?, phone? }`;
-  `departmentId` must be an existing department (the SPA loads it from `GET /api/departments`,
-  which itself needs `DEPARTMENT_MANAGE`). EF limits: names 200, employee number 50, job title 150,
-  email 150, phone 50.
+  `{ fullNameAr, departmentId, employeeNumber?, fullNameEn?, email?, phone?, hireDate,
+  jobTitleId?, contractTypeId?, nationalId? }`; `departmentId` must be an existing department (the
+  SPA loads it from `GET /api/departments`, which itself needs `DEPARTMENT_MANAGE`). EF limits:
+  names 200, employee number 50, email 150, phone 50, national id 30.
+  `hireDate` is required on create and cannot be in the future (it defaults to the creation day for
+  seeded/pre-HR rows); on update, omitting it keeps the stored date. `jobTitleId`/`contractTypeId`
+  are ids from the `employee-job-titles`/`employee-contract-types` catalogs, must exist and be
+  active, and the response adds `jobTitleNameAr`/`contractTypeNameAr` (the legacy free-text
+  `jobTitleAr` column was dropped in plan phase 6). `nationalId` is normalized to 5–30 Latin digits (Arabic-Indic/Persian digits are
+  converted, spaces and dashes dropped) and is unique through `UX_EMPLOYEES_NATIONAL_ID`.
 - `DELETE /api/employees/{id}` — deactivate; `POST /api/employees/{id}/activate` — reactivate.
+- `GET /api/employees/{id}/transfers` — the append-only department history, newest effective date
+  first; the first line has `fromDepartmentId: null` and records the appointment. 404 for an
+  unknown employee.
+- `POST /api/employees/{id}/transfer` — body `{ departmentId, effectiveDate, reason? }`; moves the
+  employee and appends one history line in the same transaction (`reason` ≤ 500). The current
+  department answers `Identity.EmployeeTransferSameDepartment` (409); a future date or one before
+  the hire date answers `Identity.EmployeeTransferDateInvalid`. `PUT /api/employees/{id}` also
+  appends a line whenever the department changes, so no transfer is ever silent.
+- `GET /api/employees/{id}/leaves?year=` — the employee's leaves, newest start first (optional
+  calendar-year filter in the institution timezone); each row carries `leaveTypeNameAr` and `isPaid`.
+- `POST /api/employees/{id}/leaves` — body `{ leaveTypeId, startDate, endDate, note? }`;
+  `leaveTypeId` comes from the `leave-types` catalog. Days are inclusive of both dates, the leave
+  must stay inside one calendar year, and it may not overlap another leave of the same employee
+  (`Identity.LeaveDateRangeInvalid`, `Identity.LeaveOverlaps` 409). Paid days may not push the year
+  past the entitlement (`Identity.PaidLeaveExceeded` 409).
+- `GET /api/employees/{id}/leaves/summary?year=` — `{ year, entitledDays, usedPaidDays,
+  remainingPaidDays, unpaidDays, leaves[] }`; `year` defaults to the current year in
+  `defaultTimezone`; the entitlement is `paidLeaveOverride ?? institution default ?? 15`.
+- `DELETE /api/employees/{id}/leaves/{leaveId}` — deletes one leave of that employee (404 otherwise).
+- `PUT /api/employees/{id}` accepts `paidLeaveOverride?` (≥ 15, `null` clears it, 400
+  `Identity.PaidLeaveBelowMinimum`). `PUT /api/institution-settings` carries
+  `defaultAnnualPaidLeaveDays` (15–365, default 15, `Identity.PaidLeaveMinimumInvalid` below 15).
+  The SPA exposes the institution default in `/institution-settings` and the ledger in the employee
+  details dialog; the per-employee override is API-only for now.
 
 Error codes: `Identity.EmployeeNameEmpty`, `Identity.EmployeeDepartmentEmpty`,
-`Identity.EmployeeEmailInvalid`, `Identity.EmployeeNotFound`, `Department.NotFound` — all mapped in
+`Identity.EmployeeEmailInvalid`, `Identity.EmployeeHireDateInvalid`,
+`Identity.EmployeeNationalIdInvalid`, `Identity.EmployeeNationalIdTaken`,
+`Identity.EmployeeJobTitleInvalid`, `Identity.EmployeeContractTypeInvalid`,
+`Identity.EmployeeTransferSameDepartment`, `Identity.EmployeeTransferDateInvalid`,
+`Identity.EmployeeTransferReasonTooLong`, `Identity.EmployeeNotFound`, `Identity.LeaveTypeInvalid`,
+`Identity.LeaveDateRangeInvalid`, `Identity.LeaveOverlaps`, `Identity.LeaveNoteTooLong`,
+`Identity.LeaveNotFound`, `Identity.PaidLeaveExceeded`, `Identity.PaidLeaveBelowMinimum`,
+`Identity.PaidLeaveMinimumInvalid`, `Department.NotFound` — all mapped in
 `shared/api/errorMessages.ts`.
 
 ### External organizations — `/api/external-organizations`
@@ -738,10 +777,11 @@ optional register line and movement.
 `LOOKUP_MANAGE`. Unknown slug → 404. Entries carry `isDefault` (at most one per catalog; the SPA preselects it in
 create-form selects; an inactive entry cannot be default → `409 Lookup.DefaultMustBeActive`; deactivating clears it).
 
-33 lookup slugs (`GET /api/lookups`; `file-storage-providers` and `notification-types` reject `POST` with `400 Lookup.CatalogReadOnly`):
+39 lookup slugs (`GET /api/lookups`; `file-storage-providers` and `notification-types` reject `POST` with `400 Lookup.CatalogReadOnly`):
 
 `access-levels`, `archive-event-types`, `archive-locations`, `assignment-types`,
 `audit-action-types`, `audit-entity-types`, `department-types`,
+`employee-contract-types`, `employee-job-titles`,
 `document-confidentiality-levels`, `document-directions`, `document-file-types`,
 `document-number-event-types`, `document-number-scopes`, `document-number-statuses`,
 `document-priority-levels`, `document-relation-types`, `document-status-types`, `document-types`,

@@ -35,9 +35,10 @@ public sealed class RoleSeederTests
             .Select(rp => rp.PermissionCode)
             .ToListAsync();
 
-        Assert.Equal(24, adminGrants.Count);
+        Assert.Equal(25, adminGrants.Count);
         Assert.Equal(4, userGrants.Count);
         Assert.Contains("USER_MANAGE", adminGrants);
+        Assert.Contains("EMPLOYEE_VIEW", adminGrants);
         Assert.Contains("EMPLOYEE_MANAGE", adminGrants);
         Assert.Contains("ACCESS_GRANT_MANAGE", adminGrants);
         Assert.Contains("DOCUMENT_APPROVE", adminGrants);
@@ -63,7 +64,7 @@ public sealed class RoleSeederTests
         await seeder.SeedAsync(Context(db));
 
         Assert.Equal(2, await db.Roles.CountAsync());
-        Assert.Equal(28, await db.RolePermissions.CountAsync());
+        Assert.Equal(29, await db.RolePermissions.CountAsync());
         Assert.Equal(adminIdAfterFirstRun, (await db.Roles.SingleAsync(r => r.Code == "ADMIN")).RoleId);
     }
 
@@ -79,7 +80,7 @@ public sealed class RoleSeederTests
         await new RoleSeeder().SeedAsync(Context(db));
 
         var admin = await db.Roles.SingleAsync(r => r.Code == "ADMIN");
-        Assert.Equal(24, await db.RolePermissions.CountAsync(rp => rp.RoleId == admin.RoleId));
+        Assert.Equal(25, await db.RolePermissions.CountAsync(rp => rp.RoleId == admin.RoleId));
         Assert.Equal(2, await db.Roles.CountAsync());
     }
 }

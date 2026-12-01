@@ -32,6 +32,9 @@ public sealed class InstitutionSetting : AggregateRoot<Guid>
     // FK → Employee.EmployeeId (InstitutionalDiwan.Domain.Entities.Identity.Employee)
     public Guid? ResponsibleEmployeeId { get; private set; }
 
+    /// <summary>Institution-wide paid annual-leave entitlement (never below the 15-day floor).</summary>
+    public int DefaultAnnualPaidLeaveDays { get; private set; } = PaidLeavePolicy.MinimumPaidDays;
+
     /// <summary>Default Drive quota per space when the space has no override (Module 11).</summary>
     public long DriveDefaultQuotaBytes { get; private set; } = DefaultDriveQuotaBytes;
 
@@ -61,6 +64,7 @@ public sealed class InstitutionSetting : AggregateRoot<Guid>
         string defaultTimezone = "Asia/Damascus",
         Guid? centralDiwanDepartmentId = null,
         Guid? responsibleEmployeeId = null,
+        int defaultAnnualPaidLeaveDays = PaidLeavePolicy.MinimumPaidDays,
         DateTime? utcNow = null)
     {
         if (string.IsNullOrWhiteSpace(institutionNameAr))
@@ -71,6 +75,9 @@ public sealed class InstitutionSetting : AggregateRoot<Guid>
 
         if (numberingResetPolicyId <= 0)
             return Result.Failure<InstitutionSetting>(DomainErrors.InstitutionSetting.ResetPolicyEmpty);
+
+        if (defaultAnnualPaidLeaveDays < PaidLeavePolicy.MinimumPaidDays)
+            return Result.Failure<InstitutionSetting>(DomainErrors.Identity.PaidLeaveMinimumInvalid);
 
         var setting = new InstitutionSetting
         {
@@ -83,6 +90,7 @@ public sealed class InstitutionSetting : AggregateRoot<Guid>
             DefaultTimezone = string.IsNullOrWhiteSpace(defaultTimezone) ? "Asia/Damascus" : defaultTimezone.Trim(),
             CentralDiwanDepartmentId = centralDiwanDepartmentId,
             ResponsibleEmployeeId = responsibleEmployeeId,
+            DefaultAnnualPaidLeaveDays = defaultAnnualPaidLeaveDays,
             UpdatedAt = utcNow ?? DateTime.UtcNow
         };
 
@@ -105,6 +113,7 @@ public sealed class InstitutionSetting : AggregateRoot<Guid>
         string? logoPath = null,
         string? defaultTimezone = null,
         string? centralDiwanTransferReason = null,
+        int defaultAnnualPaidLeaveDays = PaidLeavePolicy.MinimumPaidDays,
         DateTime? utcNow = null)
     {
         var now = utcNow ?? DateTime.UtcNow;
@@ -120,6 +129,9 @@ public sealed class InstitutionSetting : AggregateRoot<Guid>
         if (!centralDiwanDepartmentId.HasValue)
             return Result.Failure(DomainErrors.InstitutionSetting.CentralDiwanRequired);
 
+        if (defaultAnnualPaidLeaveDays < PaidLeavePolicy.MinimumPaidDays)
+            return Result.Failure(DomainErrors.Identity.PaidLeaveMinimumInvalid);
+
         if (CentralDiwanDepartmentId != centralDiwanDepartmentId &&
             string.IsNullOrWhiteSpace(centralDiwanTransferReason))
         {
@@ -133,6 +145,7 @@ public sealed class InstitutionSetting : AggregateRoot<Guid>
         NumberingResetPolicyId = numberingResetPolicyId;
         CentralDiwanDepartmentId = centralDiwanDepartmentId;
         ResponsibleEmployeeId = responsibleEmployeeId;
+        DefaultAnnualPaidLeaveDays = defaultAnnualPaidLeaveDays;
         DefaultTimezone = string.IsNullOrWhiteSpace(defaultTimezone) ? DefaultTimezone : defaultTimezone.Trim();
         UpdatedAt = now;
         return Result.Success();

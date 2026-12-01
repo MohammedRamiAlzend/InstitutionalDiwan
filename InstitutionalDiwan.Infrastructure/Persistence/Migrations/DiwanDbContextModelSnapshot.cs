@@ -16,7 +16,7 @@ partial class DiwanDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261125104953_Add_Require_Central_Diwan_Routing";
+    public override string LastMigrationId => "20261130083551_Drop_Employee_Legacy_JobTitle";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2382,6 +2382,41 @@ partial class DiwanDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ASSIGNMENT_TYPES");
             });
 
+        modelBuilder.Entity("InstitutionalDiwan.Domain.Entities.Identity.ContractType", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("int")
+                    .HasColumnName("Id");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2(3)")
+                    .HasColumnName("CreatedAt");
+
+                b.Property<string>("Desc")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)")
+                    .HasColumnName("Desc");
+
+                b.Property<string>("DescAr")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)")
+                    .HasColumnName("DescAr");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit")
+                    .HasColumnName("IsActive");
+
+                b.Property<bool>("IsDefault")
+                    .HasColumnType("bit")
+                    .HasColumnName("IsDefault");
+
+                b.HasKey("Id");
+
+                b.ToTable("EMPLOYEE_CONTRACT_TYPES");
+            });
+
         modelBuilder.Entity("InstitutionalDiwan.Domain.Entities.Identity.DocumentAccessGrant", b =>
             {
                 b.Property<Guid>("GrantId")
@@ -2445,6 +2480,10 @@ partial class DiwanDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uniqueidentifier")
                     .HasColumnName("EmployeeId");
 
+                b.Property<int?>("ContractTypeId")
+                    .HasColumnType("int")
+                    .HasColumnName("ContractTypeId");
+
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("datetime2(3)")
                     .HasColumnName("CreatedAt");
@@ -2474,14 +2513,26 @@ partial class DiwanDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(200)")
                     .HasColumnName("FullNameEn");
 
+                b.Property<DateTime>("HireDate")
+                    .HasColumnType("datetime2(3)")
+                    .HasColumnName("HireDate");
+
                 b.Property<bool>("IsActive")
                     .HasColumnType("bit")
                     .HasColumnName("IsActive");
 
-                b.Property<string>("JobTitleAr")
-                    .HasMaxLength(150)
-                    .HasColumnType("nvarchar(150)")
-                    .HasColumnName("JobTitleAr");
+                b.Property<int?>("JobTitleId")
+                    .HasColumnType("int")
+                    .HasColumnName("JobTitleId");
+
+                b.Property<string>("NationalId")
+                    .HasMaxLength(30)
+                    .HasColumnType("nvarchar(30)")
+                    .HasColumnName("NationalId");
+
+                b.Property<int?>("PaidLeaveOverride")
+                    .HasColumnType("int")
+                    .HasColumnName("PaidLeaveOverride");
 
                 b.Property<string>("Phone")
                     .HasMaxLength(50)
@@ -2494,10 +2545,183 @@ partial class DiwanDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("EmployeeId");
 
+                b.HasIndex("ContractTypeId")
+                    .HasDatabaseName("IX_EMPLOYEES_CONTRACT_TYPE");
+
                 b.HasIndex("DepartmentId")
                     .HasDatabaseName("IX_EMPLOYEES_DEPT");
 
+                b.HasIndex("JobTitleId")
+                    .HasDatabaseName("IX_EMPLOYEES_JOB_TITLE");
+
+                b.HasIndex("NationalId")
+                    .IsUnique()
+                    .HasDatabaseName("UX_EMPLOYEES_NATIONAL_ID")
+                    .HasFilter("[NationalId] IS NOT NULL");
+
                 b.ToTable("EMPLOYEES");
+            });
+
+        modelBuilder.Entity("InstitutionalDiwan.Domain.Entities.Identity.EmployeeLeave", b =>
+            {
+                b.Property<Guid>("EmployeeLeaveId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("EmployeeLeaveId");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2(3)")
+                    .HasColumnName("CreatedAt");
+
+                b.Property<int>("Days")
+                    .HasColumnType("int")
+                    .HasColumnName("Days");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("EmployeeId");
+
+                b.Property<DateTime>("EndDate")
+                    .HasColumnType("datetime2(3)")
+                    .HasColumnName("EndDate");
+
+                b.Property<int>("LeaveTypeId")
+                    .HasColumnType("int")
+                    .HasColumnName("LeaveTypeId");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)")
+                    .HasColumnName("Note");
+
+                b.Property<DateTime>("StartDate")
+                    .HasColumnType("datetime2(3)")
+                    .HasColumnName("StartDate");
+
+                b.HasKey("EmployeeLeaveId");
+
+                b.HasIndex("LeaveTypeId");
+
+                b.HasIndex("EmployeeId", "StartDate")
+                    .HasDatabaseName("IX_EMPLOYEE_LEAVES_EMPLOYEE_START");
+
+                b.ToTable("EMPLOYEE_LEAVES");
+            });
+
+        modelBuilder.Entity("InstitutionalDiwan.Domain.Entities.Identity.EmployeeTransfer", b =>
+            {
+                b.Property<Guid>("EmployeeTransferId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("EmployeeTransferId");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2(3)")
+                    .HasColumnName("CreatedAt");
+
+                b.Property<DateTime>("EffectiveDate")
+                    .HasColumnType("datetime2(3)")
+                    .HasColumnName("EffectiveDate");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("EmployeeId");
+
+                b.Property<Guid?>("FromDepartmentId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("FromDepartmentId");
+
+                b.Property<string>("Reason")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)")
+                    .HasColumnName("Reason");
+
+                b.Property<Guid?>("RecordedByUserId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("RecordedByUserId");
+
+                b.Property<Guid>("ToDepartmentId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("ToDepartmentId");
+
+                b.HasKey("EmployeeTransferId");
+
+                b.HasIndex("EmployeeId", "EffectiveDate")
+                    .HasDatabaseName("IX_EMPLOYEE_TRANSFERS_EMPLOYEE_DATE");
+
+                b.ToTable("EMPLOYEE_TRANSFERS");
+            });
+
+        modelBuilder.Entity("InstitutionalDiwan.Domain.Entities.Identity.JobTitle", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("int")
+                    .HasColumnName("Id");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2(3)")
+                    .HasColumnName("CreatedAt");
+
+                b.Property<string>("Desc")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)")
+                    .HasColumnName("Desc");
+
+                b.Property<string>("DescAr")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)")
+                    .HasColumnName("DescAr");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit")
+                    .HasColumnName("IsActive");
+
+                b.Property<bool>("IsDefault")
+                    .HasColumnType("bit")
+                    .HasColumnName("IsDefault");
+
+                b.HasKey("Id");
+
+                b.ToTable("EMPLOYEE_JOB_TITLES");
+            });
+
+        modelBuilder.Entity("InstitutionalDiwan.Domain.Entities.Identity.LeaveType", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("int")
+                    .HasColumnName("Id");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2(3)")
+                    .HasColumnName("CreatedAt");
+
+                b.Property<string>("Desc")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)")
+                    .HasColumnName("Desc");
+
+                b.Property<string>("DescAr")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)")
+                    .HasColumnName("DescAr");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit")
+                    .HasColumnName("IsActive");
+
+                b.Property<bool>("IsDefault")
+                    .HasColumnType("bit")
+                    .HasColumnName("IsDefault");
+
+                b.Property<bool>("IsPaid")
+                    .HasColumnType("bit")
+                    .HasColumnName("IsPaid");
+
+                b.HasKey("Id");
+
+                b.ToTable("EMPLOYEE_LEAVE_TYPES");
             });
 
         modelBuilder.Entity("InstitutionalDiwan.Domain.Entities.Identity.Permission", b =>
@@ -4088,6 +4312,12 @@ partial class DiwanDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uniqueidentifier")
                     .HasColumnName("CentralDiwanDepartmentId");
 
+                b.Property<int>("DefaultAnnualPaidLeaveDays")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int")
+                    .HasDefaultValue(15)
+                    .HasColumnName("DefaultAnnualPaidLeaveDays");
+
                 b.Property<string>("DefaultTimezone")
                     .IsRequired()
                     .HasMaxLength(100)
@@ -5131,6 +5361,43 @@ partial class DiwanDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("InstitutionalDiwan.Domain.Entities.Identity.AccessLevel", null)
                     .WithMany()
                     .HasForeignKey("AccessLevelId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("InstitutionalDiwan.Domain.Entities.Identity.Employee", b =>
+            {
+                b.HasOne("InstitutionalDiwan.Domain.Entities.Identity.ContractType", null)
+                    .WithMany()
+                    .HasForeignKey("ContractTypeId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("InstitutionalDiwan.Domain.Entities.Identity.JobTitle", null)
+                    .WithMany()
+                    .HasForeignKey("JobTitleId")
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+        modelBuilder.Entity("InstitutionalDiwan.Domain.Entities.Identity.EmployeeLeave", b =>
+            {
+                b.HasOne("InstitutionalDiwan.Domain.Entities.Identity.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("InstitutionalDiwan.Domain.Entities.Identity.LeaveType", null)
+                    .WithMany()
+                    .HasForeignKey("LeaveTypeId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("InstitutionalDiwan.Domain.Entities.Identity.EmployeeTransfer", b =>
+            {
+                b.HasOne("InstitutionalDiwan.Domain.Entities.Identity.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("EmployeeId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });

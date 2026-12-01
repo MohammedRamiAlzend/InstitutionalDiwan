@@ -61,6 +61,75 @@ public sealed class AssignmentType : LookupEntity
 }
 
 /// <summary>
+/// Reference table of employee job titles, the catalog an employee's job title points at instead of
+/// free text. Seeded by <c>JobTitleSeeder</c>.
+/// </summary>
+public sealed class JobTitle : LookupEntity
+{
+    public const int DirectorGeneralId = 1;
+    public const int DirectorateDirectorId = 2;
+    public const int DepartmentHeadId = 3;
+    public const int SectionHeadId = 4;
+    public const int AdministrativeOfficerId = 5;
+    public const int LegalAdvisorId = 6;
+    public const int AccountantId = 7;
+    public const int AdministrativeClerkId = 8;
+    public const int InformationTechnologySpecialistId = 9;
+    public const int ArchiveClerkId = 10;
+
+    private JobTitle()
+    {
+    }
+
+    private JobTitle(int id, string desc, string descAr) : base(id, desc, descAr)
+    {
+    }
+
+    public static Result<JobTitle> Create(int id, string? desc, string? descAr)
+    {
+        if (id <= 0)
+            return Result.Failure<JobTitle>(DomainErrors.Lookup.InvalidId);
+
+        if (string.IsNullOrWhiteSpace(desc) || string.IsNullOrWhiteSpace(descAr))
+            return Result.Failure<JobTitle>(DomainErrors.Lookup.LabelEmpty);
+
+        return Result.Success(new JobTitle(id, desc, descAr));
+    }
+}
+
+/// <summary>
+/// Reference table of employment contract types an employee record can carry. Seeded by
+/// <c>ContractTypeSeeder</c>.
+/// </summary>
+public sealed class ContractType : LookupEntity
+{
+    public const int PermanentId = 1;
+    public const int FixedTermId = 2;
+    public const int TemporaryId = 3;
+    public const int ConsultantId = 4;
+    public const int TraineeId = 5;
+
+    private ContractType()
+    {
+    }
+
+    private ContractType(int id, string desc, string descAr) : base(id, desc, descAr)
+    {
+    }
+
+    public static Result<ContractType> Create(int id, string? desc, string? descAr)
+    {
+        if (id <= 0)
+            return Result.Failure<ContractType>(DomainErrors.Lookup.InvalidId);
+
+        if (string.IsNullOrWhiteSpace(desc) || string.IsNullOrWhiteSpace(descAr))
+            return Result.Failure<ContractType>(DomainErrors.Lookup.LabelEmpty);
+
+        return Result.Success(new ContractType(id, desc, descAr));
+    }
+}
+
+/// <summary>
 /// Reference table of access levels that can be granted over a document. Replaces the former string
 /// <c>DocumentAccessGrant.AccessLevel</c>. Seeded by <c>AccessLevelSeeder</c>.
 /// </summary>

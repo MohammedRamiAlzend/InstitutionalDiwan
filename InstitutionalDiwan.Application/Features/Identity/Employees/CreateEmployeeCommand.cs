@@ -8,6 +8,9 @@ public sealed record CreateEmployeeCommand(
     Guid DepartmentId,
     string? EmployeeNumber = null,
     string? FullNameEn = null,
-    string? JobTitleAr = null,
     string? Email = null,
-    string? Phone = null) : ICommand<EmployeeResponse>;
+    string? Phone = null,
+    DateTime? HireDate = null,
+    int? ContractTypeId = null,
+    string? NationalId = null,
+    int? JobTitleId = null) : ICommand<EmployeeResponse>;

@@ -183,7 +183,7 @@ export const SHELL_NAV_GROUPS: readonly ShellNavGroup[] = [
         labelKey: 'nav.employees',
         to: ROUTES.EMPLOYEES,
         icon: IdCard,
-        permission: Permissions.EmployeeManage,
+        permission: Permissions.EmployeeView,
         available: true,
       },
     ],

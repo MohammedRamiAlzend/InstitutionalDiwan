@@ -9,8 +9,9 @@ public sealed class ListEmployeesQueryHandlerTests
 {
     private static ListEmployeesQueryHandler CreateHandler(
         FakeEmployeeRepository employees,
-        FakeDepartmentRepository? departments = null)
-        => new(employees, departments ?? new FakeDepartmentRepository());
+        FakeDepartmentRepository? departments = null,
+        FakeLookupRepository? lookups = null)
+        => new(employees, departments ?? new FakeDepartmentRepository(), lookups ?? new FakeLookupRepository());
 
     [Fact]
     public async Task Handle_ReturnsEmployeesOrderedByName()

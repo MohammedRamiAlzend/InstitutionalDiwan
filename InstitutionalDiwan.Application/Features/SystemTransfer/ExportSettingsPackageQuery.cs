@@ -184,6 +184,7 @@ internal sealed class ExportSettingsPackageQueryHandler
                 : null,
             OtherDiwansMayCreateDocuments = setting.OtherDiwansMayCreateDocuments,
             RequireCentralDiwanRouting = setting.RequireCentralDiwanRouting,
+            DefaultAnnualPaidLeaveDays = setting.DefaultAnnualPaidLeaveDays,
             Drive = new SettingsPackageDriveSettings
             {
                 DefaultQuotaBytes = setting.DriveDefaultQuotaBytes,
@@ -259,7 +260,10 @@ internal sealed class ExportSettingsPackageQueryHandler
                 DepartmentCode = departmentsById.TryGetValue(employee.DepartmentId, out var department)
                     ? department.Code
                     : string.Empty,
-                JobTitleAr = employee.JobTitleAr,
+                HireDate = employee.HireDate,
+                ContractTypeId = employee.ContractTypeId,
+                NationalId = employee.NationalId,
+                JobTitleId = employee.JobTitleId,
                 Email = employee.Email,
                 Phone = employee.Phone,
                 IsActive = employee.IsActive,

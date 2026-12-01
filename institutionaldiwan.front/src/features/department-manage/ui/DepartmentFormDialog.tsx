@@ -74,7 +74,7 @@ function DepartmentFormDialogContent({
   const typeQuery = useLookupEntries(LOOKUP_SLUGS.DepartmentTypes)
 
   const hasPermission = useSessionStore((state) => state.hasPermission)
-  const canPickEmployees = hasPermission(Permissions.EmployeeManage)
+  const canPickEmployees = hasPermission(Permissions.EmployeeView)
 
   const createMutation = useCreateDepartmentMutation()
   const updateMutation = useUpdateDepartmentMutation()

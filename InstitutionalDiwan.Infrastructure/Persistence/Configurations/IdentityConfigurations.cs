@@ -137,7 +137,11 @@ public sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
         builder.Property(x => x.FullNameAr).HasColumnName("FullNameAr").HasMaxLength(200).IsRequired();
         builder.Property(x => x.FullNameEn).HasColumnName("FullNameEn").HasMaxLength(200);
         builder.Property(x => x.DepartmentId).HasColumnName("DepartmentId").IsRequired();
-        builder.Property(x => x.JobTitleAr).HasColumnName("JobTitleAr").HasMaxLength(150);
+        builder.Property(x => x.JobTitleId).HasColumnName("JobTitleId");
+        builder.Property(x => x.ContractTypeId).HasColumnName("ContractTypeId");
+        builder.Property(x => x.NationalId).HasColumnName("NationalId").HasMaxLength(30);
+        builder.Property(x => x.HireDate).HasColumnName("HireDate").HasColumnType("datetime2(3)").IsRequired();
+        builder.Property(x => x.PaidLeaveOverride).HasColumnName("PaidLeaveOverride");
         builder.Property(x => x.Email).HasColumnName("Email").HasMaxLength(150);
         builder.Property(x => x.Phone).HasColumnName("Phone").HasMaxLength(50);
         builder.Property(x => x.IsActive).HasColumnName("IsActive").IsRequired();
@@ -145,6 +149,51 @@ public sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
         builder.Property(x => x.UpdatedAt).HasColumnName("UpdatedAt").HasColumnType("datetime2(3)");
 
         builder.HasIndex(x => x.DepartmentId).HasDatabaseName("IX_EMPLOYEES_DEPT");
+        // Filtered so the many rows without a national id do not collide on NULL.
+        builder.HasIndex(x => x.NationalId)
+            .IsUnique()
+            .HasFilter("[NationalId] IS NOT NULL")
+            .HasDatabaseName("UX_EMPLOYEES_NATIONAL_ID");
+        builder.HasIndex(x => x.JobTitleId).HasDatabaseName("IX_EMPLOYEES_JOB_TITLE");
+        builder.HasIndex(x => x.ContractTypeId).HasDatabaseName("IX_EMPLOYEES_CONTRACT_TYPE");
+
+        builder.HasOne<JobTitle>()
+            .WithMany()
+            .HasForeignKey(x => x.JobTitleId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<ContractType>()
+            .WithMany()
+            .HasForeignKey(x => x.ContractTypeId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class EmployeeTransferConfiguration : IEntityTypeConfiguration<EmployeeTransfer>
+{
+    public void Configure(EntityTypeBuilder<EmployeeTransfer> builder)
+    {
+        builder.ToTable("EMPLOYEE_TRANSFERS");
+        builder.Ignore(x => x.Id);
+        builder.Ignore(x => x.DomainEvents);
+
+        builder.HasKey(x => x.EmployeeTransferId);
+        builder.Property(x => x.EmployeeTransferId).HasColumnName("EmployeeTransferId").ValueGeneratedNever();
+        builder.Property(x => x.EmployeeId).HasColumnName("EmployeeId").IsRequired();
+        builder.Property(x => x.FromDepartmentId).HasColumnName("FromDepartmentId");
+        builder.Property(x => x.ToDepartmentId).HasColumnName("ToDepartmentId").IsRequired();
+        builder.Property(x => x.EffectiveDate).HasColumnName("EffectiveDate").HasColumnType("datetime2(3)").IsRequired();
+        builder.Property(x => x.Reason).HasColumnName("Reason").HasMaxLength(EmployeeTransfer.MaxReasonLength);
+        builder.Property(x => x.RecordedByUserId).HasColumnName("RecordedByUserId");
+        builder.Property(x => x.CreatedAt).HasColumnName("CreatedAt").HasColumnType("datetime2(3)").IsRequired();
+
+        builder.HasIndex(x => new { x.EmployeeId, x.EffectiveDate })
+            .HasDatabaseName("IX_EMPLOYEE_TRANSFERS_EMPLOYEE_DATE");
+
+        builder.HasOne<Employee>()
+            .WithMany()
+            .HasForeignKey(x => x.EmployeeId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
 
@@ -232,6 +281,89 @@ public sealed class AssignmentTypeConfiguration : IEntityTypeConfiguration<Assig
         builder.Property(x => x.DescAr).HasColumnName("DescAr").HasMaxLength(150).IsRequired();
         builder.Property(x => x.IsActive).HasColumnName("IsActive").IsRequired();
         builder.Property(x => x.CreatedAt).HasColumnName("CreatedAt").HasColumnType("datetime2(3)").IsRequired();
+    }
+}
+
+public sealed class JobTitleConfiguration : IEntityTypeConfiguration<JobTitle>
+{
+    public void Configure(EntityTypeBuilder<JobTitle> builder)
+    {
+        builder.ToTable("EMPLOYEE_JOB_TITLES");
+
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).HasColumnName("Id").ValueGeneratedNever();
+        builder.Property(x => x.Desc).HasColumnName("Desc").HasMaxLength(150).IsRequired();
+        builder.Property(x => x.DescAr).HasColumnName("DescAr").HasMaxLength(150).IsRequired();
+        builder.Property(x => x.IsActive).HasColumnName("IsActive").IsRequired();
+        builder.Property(x => x.IsDefault).HasColumnName("IsDefault").IsRequired();
+        builder.Property(x => x.CreatedAt).HasColumnName("CreatedAt").HasColumnType("datetime2(3)").IsRequired();
+    }
+}
+
+public sealed class ContractTypeConfiguration : IEntityTypeConfiguration<ContractType>
+{
+    public void Configure(EntityTypeBuilder<ContractType> builder)
+    {
+        builder.ToTable("EMPLOYEE_CONTRACT_TYPES");
+
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).HasColumnName("Id").ValueGeneratedNever();
+        builder.Property(x => x.Desc).HasColumnName("Desc").HasMaxLength(150).IsRequired();
+        builder.Property(x => x.DescAr).HasColumnName("DescAr").HasMaxLength(150).IsRequired();
+        builder.Property(x => x.IsActive).HasColumnName("IsActive").IsRequired();
+        builder.Property(x => x.IsDefault).HasColumnName("IsDefault").IsRequired();
+        builder.Property(x => x.CreatedAt).HasColumnName("CreatedAt").HasColumnType("datetime2(3)").IsRequired();
+    }
+}
+
+public sealed class LeaveTypeConfiguration : IEntityTypeConfiguration<LeaveType>
+{
+    public void Configure(EntityTypeBuilder<LeaveType> builder)
+    {
+        builder.ToTable("EMPLOYEE_LEAVE_TYPES");
+
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).HasColumnName("Id").ValueGeneratedNever();
+        builder.Property(x => x.Desc).HasColumnName("Desc").HasMaxLength(150).IsRequired();
+        builder.Property(x => x.DescAr).HasColumnName("DescAr").HasMaxLength(150).IsRequired();
+        builder.Property(x => x.IsActive).HasColumnName("IsActive").IsRequired();
+        builder.Property(x => x.IsDefault).HasColumnName("IsDefault").IsRequired();
+        builder.Property(x => x.CreatedAt).HasColumnName("CreatedAt").HasColumnType("datetime2(3)").IsRequired();
+        builder.Property(x => x.IsPaid).HasColumnName("IsPaid").IsRequired();
+    }
+}
+
+public sealed class EmployeeLeaveConfiguration : IEntityTypeConfiguration<EmployeeLeave>
+{
+    public void Configure(EntityTypeBuilder<EmployeeLeave> builder)
+    {
+        builder.ToTable("EMPLOYEE_LEAVES");
+        builder.Ignore(x => x.Id);
+        builder.Ignore(x => x.DomainEvents);
+
+        builder.HasKey(x => x.EmployeeLeaveId);
+        builder.Property(x => x.EmployeeLeaveId).HasColumnName("EmployeeLeaveId").ValueGeneratedNever();
+        builder.Property(x => x.EmployeeId).HasColumnName("EmployeeId").IsRequired();
+        builder.Property(x => x.LeaveTypeId).HasColumnName("LeaveTypeId").IsRequired();
+        builder.Property(x => x.StartDate).HasColumnName("StartDate").HasColumnType("datetime2(3)").IsRequired();
+        builder.Property(x => x.EndDate).HasColumnName("EndDate").HasColumnType("datetime2(3)").IsRequired();
+        builder.Property(x => x.Days).HasColumnName("Days").IsRequired();
+        builder.Property(x => x.Note).HasColumnName("Note").HasMaxLength(EmployeeLeave.MaxNoteLength);
+        builder.Property(x => x.CreatedAt).HasColumnName("CreatedAt").HasColumnType("datetime2(3)").IsRequired();
+
+        // The summary reads one employee's year; the index serves both the list and the overlap probe.
+        builder.HasIndex(x => new { x.EmployeeId, x.StartDate })
+            .HasDatabaseName("IX_EMPLOYEE_LEAVES_EMPLOYEE_START");
+
+        builder.HasOne<Employee>()
+            .WithMany()
+            .HasForeignKey(x => x.EmployeeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<LeaveType>()
+            .WithMany()
+            .HasForeignKey(x => x.LeaveTypeId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
 

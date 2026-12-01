@@ -44,6 +44,7 @@ public sealed class LookupHandlerTests
         {
             "department-types", "numbering-modes",
             "user-scope-types", "assignment-types", "access-levels",
+            "employee-job-titles", "employee-contract-types", "leave-types",
             "document-directions", "document-types", "document-status-types",
             "document-confidentiality-levels", "document-priority-levels",
             "participant-roles", "participant-target-types", "organization-types",
@@ -59,7 +60,7 @@ public sealed class LookupHandlerTests
             "document-person-roles", "genders", "nationalities",
         };
 
-        Assert.Equal(37, slugs.Length);
+        Assert.Equal(40, slugs.Length);
         Assert.All(slugs, slug => Assert.True(repository.IsSupported(slug), $"'{slug}' should be a supported catalog."));
         Assert.False(repository.IsSupported("not-a-catalog"));
     }

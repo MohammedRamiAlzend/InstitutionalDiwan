@@ -110,7 +110,65 @@ internal sealed class FakeEmployeeRepository : IEmployeeRepository
         return Task.FromResult(new PagedList<Employee>(items, totalCount));
     }
 
+    public Task<bool> ExistsByNationalIdAsync(
+        string nationalId,
+        Guid? excludeEmployeeId = null,
+        CancellationToken cancellationToken = default)
+        => Task.FromResult(Employees.Any(employee =>
+            employee.NationalId == nationalId &&
+            (excludeEmployeeId is null || employee.EmployeeId != excludeEmployeeId)));
+
     public void Add(Employee employee) => Employees.Add(employee);
+}
+
+internal sealed class FakeEmployeeTransferRepository : IEmployeeTransferRepository
+{
+    public List<EmployeeTransfer> Transfers { get; } = new();
+
+    public Task<IReadOnlyList<EmployeeTransfer>> ListByEmployeeAsync(
+        Guid employeeId,
+        CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<EmployeeTransfer>>(
+            Transfers.Where(transfer => transfer.EmployeeId == employeeId)
+                .OrderByDescending(transfer => transfer.EffectiveDate)
+                .ThenByDescending(transfer => transfer.CreatedAt)
+                .ToList());
+
+    public void Add(EmployeeTransfer transfer) => Transfers.Add(transfer);
+}
+
+internal sealed class FakeEmployeeLeaveRepository : IEmployeeLeaveRepository
+{
+    public List<EmployeeLeave> Leaves { get; } = new();
+
+    public Task<EmployeeLeave?> GetByIdAsync(
+        Guid employeeLeaveId,
+        CancellationToken cancellationToken = default)
+        => Task.FromResult(Leaves.FirstOrDefault(leave => leave.EmployeeLeaveId == employeeLeaveId));
+
+    public Task<IReadOnlyList<EmployeeLeave>> ListByEmployeeAsync(
+        Guid employeeId,
+        CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<EmployeeLeave>>(
+            Leaves.Where(leave => leave.EmployeeId == employeeId)
+                .OrderByDescending(leave => leave.StartDate)
+                .ToList());
+
+    public Task<bool> OverlapsAsync(
+        Guid employeeId,
+        DateTime startDate,
+        DateTime endDate,
+        Guid? excludeEmployeeLeaveId = null,
+        CancellationToken cancellationToken = default)
+        => Task.FromResult(Leaves.Any(leave =>
+            leave.EmployeeId == employeeId &&
+            leave.EmployeeLeaveId != excludeEmployeeLeaveId &&
+            leave.StartDate <= endDate.Date &&
+            leave.EndDate >= startDate.Date));
+
+    public void Add(EmployeeLeave leave) => Leaves.Add(leave);
+
+    public void Remove(EmployeeLeave leave) => Leaves.Remove(leave);
 }
 
 internal sealed class FakeDocumentAccessGrantRepository : IDocumentAccessGrantRepository

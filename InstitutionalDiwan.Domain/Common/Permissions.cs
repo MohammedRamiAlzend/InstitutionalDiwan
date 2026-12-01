@@ -18,6 +18,8 @@ public static class Permissions
     public const string DepartmentManage = "DEPARTMENT_MANAGE";
     public const string RoleManage = "ROLE_MANAGE";
     public const string UserManage = "USER_MANAGE";
+    /// <summary>Read employee records, their transfer history and their leave ledger.</summary>
+    public const string EmployeeView = "EMPLOYEE_VIEW";
     public const string EmployeeManage = "EMPLOYEE_MANAGE";
     public const string AccessGrantManage = "ACCESS_GRANT_MANAGE";
     public const string ReportView = "REPORT_VIEW";
@@ -45,7 +47,8 @@ public static class Permissions
     public static readonly IReadOnlyCollection<string> All = new[]
     {
         DocumentView, DocumentCreate, DocumentEdit, DocumentDelete, DocumentApprove, DocumentArchive,
-        NumberingView, NumberingManage, DepartmentManage, RoleManage, UserManage, EmployeeManage,
+        NumberingView, NumberingManage, DepartmentManage, RoleManage, UserManage,
+        EmployeeView, EmployeeManage,
         AccessGrantManage, ReportView, LookupManage, AuditView, AuditManage, SystemErrorsView,
         PersonView, PersonManage, DepartmentRecordViewAll, DepartmentRecordCorrect,
         DecisionManage, DriveUse, DriveManage, SystemTransferManage,

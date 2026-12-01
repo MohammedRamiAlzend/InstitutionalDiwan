@@ -33,12 +33,12 @@ export function DepartmentDetailDialog({
     : undefined
 
   const hasPermission = useSessionStore((state) => state.hasPermission)
-  const canViewEmployees = hasPermission(Permissions.EmployeeManage)
+  const canViewEmployees = hasPermission(Permissions.EmployeeView)
   const managerQuery = useEmployeeById(department?.managerEmployeeId ?? null, {
     enabled: canViewEmployees && Boolean(department?.managerEmployeeId),
   })
   const managerName = managerQuery.data?.fullNameAr
-  const managerJobTitle = managerQuery.data?.jobTitleAr
+  const managerJobTitle = managerQuery.data?.jobTitleNameAr
 
   return (
     <Dialog

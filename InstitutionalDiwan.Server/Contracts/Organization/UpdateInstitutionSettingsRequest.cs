@@ -20,4 +20,5 @@ public sealed record UpdateInstitutionSettingsRequest(
     string? CentralDiwanTransferReason = null,
     Guid? ArchiveDiwanDepartmentId = null,
     bool OtherDiwansMayCreateDocuments = true,
-    bool RequireCentralDiwanRouting = true);
+    bool RequireCentralDiwanRouting = true,
+    int DefaultAnnualPaidLeaveDays = 15);

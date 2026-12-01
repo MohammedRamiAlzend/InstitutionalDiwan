@@ -63,7 +63,46 @@ public interface IEmployeeRepository
         PageRequest page,
         IReadOnlyCollection<Guid>? departmentIds = null,
         CancellationToken cancellationToken = default);
+    /// <summary>True when another employee already carries the given national id.</summary>
+    Task<bool> ExistsByNationalIdAsync(
+        string nationalId,
+        Guid? excludeEmployeeId = null,
+        CancellationToken cancellationToken = default);
     void Add(Employee employee);
+}
+
+/// <summary>Recorded employee leaves and the annual paid summary that reads them.</summary>
+public interface IEmployeeLeaveRepository
+{
+    Task<EmployeeLeave?> GetByIdAsync(Guid employeeLeaveId, CancellationToken cancellationToken = default);
+
+    /// <summary>Every leave of one employee ordered by start date descending.</summary>
+    Task<IReadOnlyList<EmployeeLeave>> ListByEmployeeAsync(
+        Guid employeeId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>True when another leave of the employee overlaps the given inclusive range.</summary>
+    Task<bool> OverlapsAsync(
+        Guid employeeId,
+        DateTime startDate,
+        DateTime endDate,
+        Guid? excludeEmployeeLeaveId = null,
+        CancellationToken cancellationToken = default);
+
+    void Add(EmployeeLeave leave);
+
+    void Remove(EmployeeLeave leave);
+}
+
+/// <summary>Append-only department history of the employees.</summary>
+public interface IEmployeeTransferRepository
+{
+    /// <summary>Every line of one employee, newest effective date first.</summary>
+    Task<IReadOnlyList<EmployeeTransfer>> ListByEmployeeAsync(
+        Guid employeeId,
+        CancellationToken cancellationToken = default);
+
+    void Add(EmployeeTransfer transfer);
 }
 
 public interface IDocumentAccessGrantRepository

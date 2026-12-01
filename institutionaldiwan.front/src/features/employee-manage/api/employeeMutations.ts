@@ -1,7 +1,16 @@
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { httpClient } from '@/shared/api'
-import { employeeKeys, type EmployeeResponse } from '@/entities/employee'
-import type { CreateEmployeeRequest, UpdateEmployeeRequest } from '../model/types'
+import {
+  employeeKeys,
+  type EmployeeLeaveResponse,
+  type EmployeeResponse,
+} from '@/entities/employee'
+import type {
+  CreateEmployeeRequest,
+  RecordEmployeeLeaveRequest,
+  TransferEmployeeRequest,
+  UpdateEmployeeRequest,
+} from '../model/types'
 
 function invalidateEmployees(queryClient: QueryClient, employeeId?: string) {
   void queryClient.invalidateQueries({ queryKey: employeeKeys.lists() })
@@ -45,6 +54,82 @@ export function useUpdateEmployeeMutation() {
     },
     onSuccess: (_data, variables) =>
       invalidateEmployees(queryClient, variables.employeeId),
+  })
+}
+
+/** `POST /api/employees/{id}/transfer` — moves the employee and appends the history line. */
+export function useTransferEmployeeMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({
+      employeeId,
+      request,
+    }: {
+      employeeId: string
+      request: TransferEmployeeRequest
+    }): Promise<EmployeeResponse> => {
+      const { data } = await httpClient.post<EmployeeResponse>(
+        `/employees/${employeeId}/transfer`,
+        request,
+      )
+      return data
+    },
+    onSuccess: (_data, variables) => {
+      invalidateEmployees(queryClient, variables.employeeId)
+      void queryClient.invalidateQueries({
+        queryKey: employeeKeys.transfers(variables.employeeId),
+      })
+    },
+  })
+}
+
+function invalidateLeaves(queryClient: QueryClient, employeeId: string) {
+  void queryClient.invalidateQueries({
+    queryKey: [...employeeKeys.all, 'leaves', employeeId],
+  })
+  void queryClient.invalidateQueries({
+    queryKey: [...employeeKeys.all, 'leave-summary', employeeId],
+  })
+}
+
+/** `POST /api/employees/{id}/leaves` — records one leave of the employee. */
+export function useRecordEmployeeLeaveMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({
+      employeeId,
+      request,
+    }: {
+      employeeId: string
+      request: RecordEmployeeLeaveRequest
+    }): Promise<EmployeeLeaveResponse> => {
+      const { data } = await httpClient.post<EmployeeLeaveResponse>(
+        `/employees/${employeeId}/leaves`,
+        request,
+      )
+      return data
+    },
+    onSuccess: (_data, variables) => invalidateLeaves(queryClient, variables.employeeId),
+  })
+}
+
+/** `DELETE /api/employees/{id}/leaves/{leaveId}` — removes one recorded leave. */
+export function useDeleteEmployeeLeaveMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({
+      employeeId,
+      leaveId,
+    }: {
+      employeeId: string
+      leaveId: string
+    }): Promise<void> => {
+      await httpClient.delete(`/employees/${employeeId}/leaves/${leaveId}`)
+    },
+    onSuccess: (_data, variables) => invalidateLeaves(queryClient, variables.employeeId),
   })
 }
 

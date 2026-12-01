@@ -62,6 +62,9 @@ export const LOOKUP_SLUGS = {
   UserScopeTypes: 'user-scope-types',
   AssignmentTypes: 'assignment-types',
   AccessLevels: 'access-levels',
+  JobTitles: 'employee-job-titles',
+  ContractTypes: 'employee-contract-types',
+  LeaveTypes: 'leave-types',
   NumberingModes: 'numbering-modes',
   NumberingResetPolicies: 'numbering-reset-policies',
   DocumentDirections: 'document-directions',
@@ -119,6 +122,11 @@ export const LOOKUP_FALLBACKS: Record<string, readonly LookupCatalogEntry[]> = {
     { id: 2, desc: 'Download', descAr: 'تنزيل' },
     { id: 3, desc: 'Forward', descAr: 'إحالة' },
     { id: 4, desc: 'Manage', descAr: 'إدارة' },
+  ],
+  'leave-types': [
+    { id: 1, desc: 'Paid', descAr: 'مدفوعة' },
+    { id: 2, desc: 'Unpaid', descAr: 'غير مدفوعة' },
+    { id: 3, desc: 'Sick', descAr: 'مرضية' },
   ],
   'numbering-modes': [
     { id: NUMBERING_MODE.Automatic, desc: 'Automatic', descAr: 'تلقائي' },

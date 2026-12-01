@@ -6,7 +6,7 @@ import { EmployeesTable } from '@/widgets/employees-table'
 /** `/employees` — Module 02 employee record administration. */
 export function EmployeesPage() {
   return (
-    <RequirePermission permission={Permissions.EmployeeManage}>
+    <RequirePermission permission={Permissions.EmployeeView}>
       <GuideProvider pageId="employees">
         <div className="flex flex-col gap-6">
           <PageHeader

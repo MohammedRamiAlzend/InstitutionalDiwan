@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react'
 import {
+  ArrowRightLeft,
+  CalendarPlus,
   Copy,
+  FileSpreadsheet,
+  FileText,
   Hash,
   Pencil,
   Plus,
@@ -14,6 +18,8 @@ import { useEmployees, type EmployeeResponse } from '@/entities/employee'
 import { useSessionStore } from '@/entities/user'
 import {
   EmployeeFormDialog,
+  RecordEmployeeLeaveDialog,
+  TransferEmployeeDialog,
   useSetEmployeeActiveMutation,
 } from '@/features/employee-manage'
 import { toArabicErrorMessage } from '@/shared/api'
@@ -36,6 +42,7 @@ import {
   type DataTableColumn,
   type MenuEntry,
 } from '@/shared/ui'
+import { EmployeeLeavesReport, type EmployeeLeavesReportFormat } from './EmployeeLeavesReport'
 
 /** Module 02 employees administration grid (server search + paging). */
 export function EmployeesTable() {
@@ -50,10 +57,12 @@ export function EmployeesTable() {
   })
 
   const hasPermission = useSessionStore((state) => state.hasPermission)
+  // The page and the list need only the read permission; every write stays EMPLOYEE_MANAGE.
+  const canViewEmployees = hasPermission(Permissions.EmployeeView)
   const canManageEmployees = hasPermission(Permissions.EmployeeManage)
   const allDepartmentsLabel = useLabel('employee.filter.all-departments')
 
-  const departmentsQuery = useDepartmentOptions({ enabled: canManageEmployees })
+  const departmentsQuery = useDepartmentOptions({ enabled: canViewEmployees })
 
   const departmentById = useMemo(
     () =>
@@ -68,7 +77,13 @@ export function EmployeesTable() {
 
   const [formOpen, setFormOpen] = useState(false)
   const [formEmployee, setFormEmployee] = useState<EmployeeResponse | null>(null)
+  const [transferEmployee, setTransferEmployee] = useState<EmployeeResponse | null>(null)
   const [statusEmployee, setStatusEmployee] = useState<EmployeeResponse | null>(null)
+  const [leaveEmployee, setLeaveEmployee] = useState<EmployeeResponse | null>(null)
+  const [leaveReport, setLeaveReport] = useState<{
+    employee: EmployeeResponse
+    format: EmployeeLeavesReportFormat
+  } | null>(null)
 
   const statusMutation = useSetEmployeeActiveMutation()
 
@@ -158,11 +173,45 @@ export function EmployeesTable() {
         },
       },
       {
-        id: 'jobTitleAr',
+        id: 'jobTitle',
         headerKey: 'employee.column.job-title',
+        cell: (employee) => {
+          const title = employee.jobTitleNameAr
+          return title ? (
+            <span className="text-xs text-foreground">{title}</span>
+          ) : (
+            <span className="text-muted">—</span>
+          )
+        },
+      },
+      {
+        id: 'contractTypeId',
+        headerKey: 'employee.column.contract-type',
         cell: (employee) =>
-          employee.jobTitleAr ? (
-            <span className="text-xs text-foreground">{employee.jobTitleAr}</span>
+          employee.contractTypeNameAr ? (
+            <span className="text-xs text-foreground">{employee.contractTypeNameAr}</span>
+          ) : (
+            <span className="text-muted">—</span>
+          ),
+      },
+      {
+        id: 'hireDate',
+        headerKey: 'employee.column.hire-date',
+        cell: (employee) => (
+          <span dir="ltr" className="whitespace-nowrap text-xs text-foreground">
+            {formatDate(employee.hireDate)}
+          </span>
+        ),
+      },
+      {
+        id: 'nationalId',
+        headerKey: 'employee.column.national-id',
+        defaultHidden: true,
+        cell: (employee) =>
+          employee.nationalId ? (
+            <span dir="ltr" className="font-mono text-xs text-foreground">
+              {employee.nationalId}
+            </span>
           ) : (
             <span className="text-muted">—</span>
           ),
@@ -233,26 +282,7 @@ export function EmployeesTable() {
     [departmentById],
   )
 
-  const buildRowMenu = (employee: EmployeeResponse): MenuEntry[] => [
-    {
-      id: 'edit',
-      label: t('employee.menu.edit'),
-      icon: <Pencil className="size-4" aria-hidden />,
-      onSelect: () => openEdit(employee),
-    },
-    { type: 'separator' },
-    {
-      id: 'toggle-active',
-      label: employee.isActive ? t('employee.menu.suspend') : t('employee.menu.activate'),
-      icon: employee.isActive ? (
-        <UserX className="size-4" aria-hidden />
-      ) : (
-        <UserCheck className="size-4" aria-hidden />
-      ),
-      danger: employee.isActive,
-      onSelect: () => setStatusEmployee(employee),
-    },
-    { type: 'separator' },
+  const copyMenu = (employee: EmployeeResponse): MenuEntry[] => [
     {
       id: 'copy-number',
       label: t('employee.menu.copy-number'),
@@ -269,13 +299,75 @@ export function EmployeesTable() {
     },
   ]
 
-  const headerMenu: MenuEntry[] = [
+  // Leave actions open first: recording a leave, then the leave report as PDF or Excel.
+  const leaveMenu = (employee: EmployeeResponse): MenuEntry[] => [
+    ...(canManageEmployees
+      ? ([{
+          id: 'add-leave',
+          label: t('employee.menu.add-leave'),
+          icon: <CalendarPlus className="size-4" aria-hidden />,
+          onSelect: () => setLeaveEmployee(employee),
+        }, { type: 'separator' }] as MenuEntry[])
+      : []),
     {
-      id: 'create',
-      label: t('employee.create'),
-      icon: <Plus className="size-4" aria-hidden />,
-      onSelect: openCreate,
+      id: 'leave-report-pdf',
+      label: t('employee.menu.leave-report-pdf'),
+      icon: <FileText className="size-4" aria-hidden />,
+      onSelect: () => setLeaveReport({ employee, format: 'pdf' }),
     },
+    {
+      id: 'leave-report-excel',
+      label: t('employee.menu.leave-report-excel'),
+      icon: <FileSpreadsheet className="size-4" aria-hidden />,
+      onSelect: () => setLeaveReport({ employee, format: 'excel' }),
+    },
+    { type: 'separator' },
+  ]
+
+  const buildRowMenu = (employee: EmployeeResponse): MenuEntry[] =>
+    canManageEmployees
+      ? [
+    ...leaveMenu(employee),
+    {
+      id: 'edit',
+      label: t('employee.menu.edit'),
+      icon: <Pencil className="size-4" aria-hidden />,
+      onSelect: () => openEdit(employee),
+    },
+    {
+      id: 'transfer',
+      label: t('employee.menu.transfer'),
+      icon: <ArrowRightLeft className="size-4" aria-hidden />,
+      onSelect: () => setTransferEmployee(employee),
+    },
+    { type: 'separator' },
+    {
+      id: 'toggle-active',
+      label: employee.isActive ? t('employee.menu.suspend') : t('employee.menu.activate'),
+      icon: employee.isActive ? (
+        <UserX className="size-4" aria-hidden />
+      ) : (
+        <UserCheck className="size-4" aria-hidden />
+      ),
+      danger: employee.isActive,
+      onSelect: () => setStatusEmployee(employee),
+    },
+    { type: 'separator' },
+    ...copyMenu(employee),
+  ]
+      : [...leaveMenu(employee), ...copyMenu(employee)]
+
+  const headerMenu: MenuEntry[] = [
+    ...(canManageEmployees
+      ? [
+          {
+            id: 'create',
+            label: t('employee.create'),
+            icon: <Plus className="size-4" aria-hidden />,
+            onSelect: openCreate,
+          } as MenuEntry,
+        ]
+      : []),
     {
       id: 'refresh',
       label: t('table.refresh'),
@@ -330,13 +422,15 @@ export function EmployeesTable() {
         emptyMenu={headerMenu}
         rowLabel={(employee) => employee.fullNameAr}
         toolbar={
-          <>
-            <Button type="button" onClick={openCreate}>
-              <Plus className="size-4" aria-hidden />
-              <Label k="employee.create" />
-            </Button>
-            <GuideChip id="employees.create" />
-          </>
+          canManageEmployees ? (
+            <>
+              <Button type="button" onClick={openCreate}>
+                <Plus className="size-4" aria-hidden />
+                <Label k="employee.create" />
+              </Button>
+              <GuideChip id="employees.create" />
+            </>
+          ) : undefined
         }
         emptyTitle={table.search ? t('employee.empty.search-title') : t('employee.empty.title')}
         emptyDescription={
@@ -349,12 +443,12 @@ export function EmployeesTable() {
             <Button type="button" variant="outline" onClick={() => table.setSearch('')}>
               <Label k="employee.empty.clear-search" />
             </Button>
-          ) : (
+          ) : canManageEmployees ? (
             <Button type="button" onClick={openCreate}>
               <Plus className="size-4" aria-hidden />
               <Label k="employee.empty.add" />
             </Button>
-          )
+          ) : undefined
         }
       />
 
@@ -364,6 +458,38 @@ export function EmployeesTable() {
           open
           onOpenChange={setFormOpen}
           employee={formEmployee}
+        />
+      )}
+
+      {transferEmployee && (
+        <TransferEmployeeDialog
+          key={transferEmployee.employeeId}
+          open
+          onOpenChange={(open) => {
+            if (!open) setTransferEmployee(null)
+          }}
+          employee={transferEmployee}
+        />
+      )}
+
+      {leaveEmployee && (
+        <RecordEmployeeLeaveDialog
+          key={leaveEmployee.employeeId}
+          open
+          onOpenChange={(open) => {
+            if (!open) setLeaveEmployee(null)
+          }}
+          employee={leaveEmployee}
+        />
+      )}
+
+      {leaveReport && (
+        <EmployeeLeavesReport
+          key={`${leaveReport.employee.employeeId}-${leaveReport.format}`}
+          employee={leaveReport.employee}
+          format={leaveReport.format}
+          departmentName={departmentById.get(leaveReport.employee.departmentId)?.nameAr ?? null}
+          onDone={() => setLeaveReport(null)}
         />
       )}
 

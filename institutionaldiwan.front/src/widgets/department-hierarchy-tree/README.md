@@ -1,5 +1,5 @@
 # `src/widgets/department-hierarchy-tree` — Department Hierarchy Widget
-> **Status:** Module 01 hierarchy UI implemented: native department/employee hierarchy, Mermaid department diagram, department-type distribution chart, flat department grid, department management integration, and paged employee rosters with read-only employee details. Browser verification remains pending.
+> **Status:** Module 01 hierarchy UI implemented: native department/employee hierarchy, Mermaid department diagram, department-type distribution chart, flat department grid, department management integration, and paged employee rosters whose details carry the read-only transfer history and the editable leave ledger. Browser verification remains pending.
 
 ## 1. Purpose
 Renders the Module 01 organizational hierarchy (`entities/department`) as a collapsible native list tree, a Mermaid diagram, a department-type distribution chart, or a flat grid. Department search stays in `?search=` and the selected view is `?view=tree|mermaid|chart|table` (tree is the default). The tree, diagram, and chart use the same filtered tree, including the ancestors retained for search hits.
@@ -7,7 +7,7 @@ Renders the Module 01 organizational hierarchy (`entities/department`) as a coll
 Existing create/edit/parent-change and activation actions are composed from `features/department-manage`; this completion preserves those pending integrations. Opening a department shows its data and an employee roster. Employee actions in this slice are read-only: details and copying name, number, or id; employee administration remains outside this widget.
 
 ## 2. Strict FSD Rules
-- Allowed imports: `features/department-manage`, `entities/department`, `entities/employee`, `entities/user` (session/permission check), `entities/lookup`, and `shared/*`, through their public barrels.
+- Allowed imports: `features/department-manage`, `features/employee-manage` (leave recording and deletion), `entities/department`, `entities/employee`, `entities/user` (session/permission check), `entities/lookup`, and `shared/*`, through their public barrels.
 - Forbidden imports: `app`, `pages`, and sibling `widgets/*` slices.
 - Public API: exports `DepartmentHierarchyTree` via the slice's `index.ts`; internal composing components are not public exports.
 - Mermaid source is built by `departmentTreeToMermaid` in the department entity. The diagram contains departments only; lazily loaded employee pages are not exported to Mermaid.
@@ -22,7 +22,7 @@ Existing create/edit/parent-change and activation actions are composed from `fea
 | `ui/DepartmentTable.tsx` | Flat client-paged `DataTable` (`tableId="departments"`): sorting, column chooser, row/header/empty menus, and department manage callbacks. |
 | `ui/DepartmentDetailDialog.tsx` | Department details from `GET /api/departments/{id}`, edit access, copy actions, manager lookup, and the employee roster. |
 | `ui/DepartmentEmployeesSection.tsx` | Permission-gated roster and optional tree branch: department-scoped employee reads, namespaced URL search/paging/descendant state, refresh/retry, context/overflow row actions, and employee-detail selection. |
-| `ui/DepartmentEmployeeDetailDialog.tsx` | Read-only employee details from `useEmployeeById` / `GET /api/employees/{id}`, gated by `EMPLOYEE_MANAGE`, with loading/error/retry handling. |
+| `ui/DepartmentEmployeeDetailDialog.tsx` | Employee details from `useEmployeeById` / `GET /api/employees/{id}`, gated by `EMPLOYEE_MANAGE`, with loading/error/retry handling, the read-only transfer history and the «الإجازات» ledger (year switch, entitlement/used/remaining/unpaid cards, list, record and delete composed from `features/employee-manage`). |
 | `ui/DepartmentSearch.tsx` | Reusable 300 ms debounced department/employee search; committed terms stay in the URL and external URL changes cancel pending drafts. |
 | `model/departmentTree.ts` | View validation (including `chart`), department matching/filtering, ancestor retention, id collection, and counting. |
 | `model/clipboard.ts` | Arabic-toast clipboard helper used for department and employee values. |
@@ -50,9 +50,15 @@ Existing create/edit/parent-change and activation actions are composed from `fea
 | Existing department create/edit/activation integration | Preserved; mutations and forms remain in `features/department-manage`. |
 | Permanent delete («حذف نهائي») | Context/overflow action on tree and grid rows behind a destructive confirmation; the server refuses a protected department, a parent, or one still linked and the message comes from the Arabic catalog. |
 | Department grid paging/sort/search/column preferences | Existing implementation preserved. |
+| Employee leave ledger (year, paid entitlement, record/delete) | Implemented; the build and lint pass, but the section was not exercised in a browser or against a live API. |
 | Browser interaction, RTL/LTR, and light/dark verification | Pending main-agent browser validation; not claimed by this update. |
 
 ## 6. Change Log
+- 2026-11-30: Phase 6 of `plans/employee-hr-basics.md`: the roster, the employee card and the manager card show only `jobTitleNameAr` (the legacy `jobTitleAr` fallback was removed).
+- 2026-11-30: Phase 5 of `plans/employee-hr-basics.md`: the roster, the employee details and the employee pickers now gate on `EMPLOYEE_VIEW`; the details dialog opens in three tabs (البيانات / سجل النقل / الإجازات), each section fetching only when its tab is active, and the leave write controls require `EMPLOYEE_MANAGE`.
+- 2026-11-30: Phase 4 of `plans/employee-hr-basics.md`: the employee details dialog gained the «الإجازات» section — a year selector, four entitlement cards and the year's leaves — and composes `RecordEmployeeLeaveDialog` and the delete confirmation from `features/employee-manage`.
+- 2026-11-30: Phase 3 of `plans/employee-hr-basics.md`: the employee-details dialog gained a read-only «سجل النقل» section fed by `useEmployeeTransfers`, resolving department names through `useDepartmentOptions` and falling back to «تعيين» for the appointment line.
+- 2026-11-30: Phase 2 of `plans/employee-hr-basics.md`: the employee row, details dialog and manager line prefer `jobTitleNameAr`, and the dialog shows the contract type, hire date and national id.
 - 2026-11-29: Added the permanent-delete action to the department tree and grid menus, with a destructive confirmation dialog and Arabic feedback; it calls `usePermanentlyDeleteDepartmentMutation` and lets the server decide whether the department is still linked. `npm run lint` and `npm run build` pass; browsing was not exercised.
 - 2026-11-18: UI labels Phase 4 (ب2): all static Arabic across the tree/table/mermaid/chart views, the view switcher, search, node/row/header menus, copy toasts, empty states, and the department-detail / employees-section / employee-detail dialogs now resolves through the `department.*` catalog (`headerKey`, `useLabel`, `t()`, `<Label>`). Department/employee names, codes and type `descAr` stay data-driven.
 - 2026-11-09: The external correspondence columns and detail row are hidden while `FEATURES.externalOrganizations` is off.

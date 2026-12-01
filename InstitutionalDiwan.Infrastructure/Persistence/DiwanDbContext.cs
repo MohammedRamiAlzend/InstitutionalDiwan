@@ -38,11 +38,16 @@ public sealed class DiwanDbContext : DbContext, IUnitOfWork
     public DbSet<UserRole> UserRoles => Set<UserRole>();
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
     public DbSet<Employee> Employees => Set<Employee>();
+    public DbSet<EmployeeTransfer> EmployeeTransfers => Set<EmployeeTransfer>();
+    public DbSet<EmployeeLeave> EmployeeLeaves => Set<EmployeeLeave>();
     public DbSet<UserDepartmentAssignment> UserDepartmentAssignments => Set<UserDepartmentAssignment>();
     public DbSet<DocumentAccessGrant> DocumentAccessGrants => Set<DocumentAccessGrant>();
     public DbSet<UserScopeType> UserScopeTypes => Set<UserScopeType>();
     public DbSet<AssignmentType> AssignmentTypes => Set<AssignmentType>();
     public DbSet<AccessLevel> AccessLevels => Set<AccessLevel>();
+    public DbSet<LeaveType> LeaveTypes => Set<LeaveType>();
+    public DbSet<JobTitle> JobTitles => Set<JobTitle>();
+    public DbSet<ContractType> ContractTypes => Set<ContractType>();
 
     // Module 03: Correspondence
     public DbSet<Document> Documents => Set<Document>();

@@ -9,9 +9,15 @@ internal sealed class GetEmployeeByIdQueryHandler
     : IQueryHandler<GetEmployeeByIdQuery, EmployeeResponse>
 {
     private readonly IEmployeeRepository _employeeRepository;
+    private readonly ILookupRepository _lookupRepository;
 
-    public GetEmployeeByIdQueryHandler(IEmployeeRepository employeeRepository) =>
+    public GetEmployeeByIdQueryHandler(
+        IEmployeeRepository employeeRepository,
+        ILookupRepository lookupRepository)
+    {
         _employeeRepository = employeeRepository;
+        _lookupRepository = lookupRepository;
+    }
 
     public async Task<Result<EmployeeResponse>> Handle(
         GetEmployeeByIdQuery request,
@@ -21,6 +27,12 @@ internal sealed class GetEmployeeByIdQueryHandler
         if (employee is null)
             return Result.Failure<EmployeeResponse>(DomainErrors.Identity.EmployeeNotFound);
 
-        return EmployeeResponse.From(employee);
+        var names = await EmployeeLookups.ResolveAsync(
+            _lookupRepository,
+            employee.JobTitleId,
+            employee.ContractTypeId,
+            cancellationToken);
+
+        return EmployeeResponse.From(employee, names.JobTitleNameAr, names.ContractTypeNameAr);
     }
 }

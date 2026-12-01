@@ -113,11 +113,11 @@ ships light and dark themes from one token file — see the non-negotiable secti
   `isValid: false` when the chain is broken — read the body, do not treat it as a transport error.
 - **Permissions are exact strings.** The codes in `src/shared/config/permissions.ts` must match
   the API's `InstitutionalDiwan.Domain/Common/Permissions.cs` exactly (the API is a separate
-  project). There are **26** of them:
+  project). There are **27** of them:
   `DOCUMENT_VIEW`, `DOCUMENT_CREATE`, `DOCUMENT_EDIT`, `DOCUMENT_DELETE`, `DOCUMENT_APPROVE`,
   `DOCUMENT_ARCHIVE`,
   `NUMBERING_VIEW`, `NUMBERING_MANAGE`, `DEPARTMENT_MANAGE`, `ROLE_MANAGE`, `USER_MANAGE`,
-  `EMPLOYEE_MANAGE`, `ACCESS_GRANT_MANAGE`, `REPORT_VIEW`, `LOOKUP_MANAGE`,
+  `EMPLOYEE_VIEW`, `EMPLOYEE_MANAGE`, `ACCESS_GRANT_MANAGE`, `REPORT_VIEW`, `LOOKUP_MANAGE`,
   `AUDIT_VIEW`, `AUDIT_MANAGE`, `SYSTEM_ERRORS_VIEW`, `PERSON_VIEW`, `PERSON_MANAGE`,
   `DEPARTMENT_RECORD_VIEW_ALL`, `DEPARTMENT_RECORD_CORRECT`, `DECISION_MANAGE`, `DRIVE_USE`,
   `DRIVE_MANAGE`, `SYSTEM_TRANSFER_MANAGE`.
@@ -202,6 +202,7 @@ export const Permissions = {
   DepartmentManage: 'DEPARTMENT_MANAGE',
   RoleManage: 'ROLE_MANAGE',
   UserManage: 'USER_MANAGE',
+  EmployeeView: 'EMPLOYEE_VIEW',
   EmployeeManage: 'EMPLOYEE_MANAGE',
   AccessGrantManage: 'ACCESS_GRANT_MANAGE',
   ReportView: 'REPORT_VIEW',

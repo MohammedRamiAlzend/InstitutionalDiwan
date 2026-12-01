@@ -27,7 +27,7 @@ public sealed class EmployeeSeeder : ISeeder
         string DepartmentCode,
         string FullNameAr,
         string FullNameEn,
-        string JobTitleAr,
+        string JobTitle,
         string? Email = null,
         string? Phone = null);
 
@@ -100,6 +100,42 @@ public sealed class EmployeeSeeder : ISeeder
             "محررة محتوى", "hiba.jundi@diwan.gov.sy"),
     };
 
+    /// <summary>
+    /// Maps each demo title to the catalog row it points at, now that the legacy free-text
+    /// <c>JobTitleAr</c> column is gone (plan phase 6).
+    /// </summary>
+    private static readonly Dictionary<string, int> JobTitleIds = new(StringComparer.Ordinal)
+    {
+        ["أمين عام الديوان"] = JobTitle.DirectorGeneralId,
+        ["مدير مكتب الأمين العام"] = JobTitle.AdministrativeOfficerId,
+        ["مدير الشؤون الإدارية والمالية"] = JobTitle.DirectorateDirectorId,
+        ["سكرتير تنفيذي"] = JobTitle.AdministrativeClerkId,
+        ["رئيس قسم المحاسبة"] = JobTitle.DepartmentHeadId,
+        ["محاسب"] = JobTitle.AccountantId,
+        ["رئيس شعبة الموازنة"] = JobTitle.SectionHeadId,
+        ["محلل موازنة"] = JobTitle.AccountantId,
+        ["رئيس قسم الموارد البشرية"] = JobTitle.DepartmentHeadId,
+        ["أخصائي موارد بشرية"] = JobTitle.AdministrativeOfficerId,
+        ["رئيس شعبة الأجور والتعويضات"] = JobTitle.SectionHeadId,
+        ["مسؤول رواتب"] = JobTitle.AdministrativeOfficerId,
+        ["رئيس شعبة شؤون الموظفين"] = JobTitle.SectionHeadId,
+        ["رئيس قسم المشتريات والمستودعات"] = JobTitle.DepartmentHeadId,
+        ["مسؤول مشتريات"] = JobTitle.AdministrativeOfficerId,
+        ["مدير تقنية المعلومات"] = JobTitle.DirectorateDirectorId,
+        ["رئيس قسم تطوير الأنظمة"] = JobTitle.DepartmentHeadId,
+        ["مطورة برمجيات"] = JobTitle.InformationTechnologySpecialistId,
+        ["مطور واجهات"] = JobTitle.InformationTechnologySpecialistId,
+        ["رئيس قسم البنية التحتية والشبكات"] = JobTitle.DepartmentHeadId,
+        ["مهندسة شبكات"] = JobTitle.InformationTechnologySpecialistId,
+        ["فني صيانة"] = JobTitle.AdministrativeClerkId,
+        ["مدير الشؤون القانونية"] = JobTitle.DirectorateDirectorId,
+        ["رئيس قسم العقود والمنازعات"] = JobTitle.DepartmentHeadId,
+        ["مستشار قانوني"] = JobTitle.LegalAdvisorId,
+        ["مدير العلاقات العامة والإعلام"] = JobTitle.DirectorateDirectorId,
+        ["رئيس قسم الإعلام والنشر"] = JobTitle.DepartmentHeadId,
+        ["محررة محتوى"] = JobTitle.AdministrativeOfficerId,
+    };
+
     public async Task SeedAsync(SeederContext context, CancellationToken cancellationToken = default)
     {
         var db = context.Db;
@@ -134,7 +170,7 @@ public sealed class EmployeeSeeder : ISeeder
                 departmentId,
                 employeeNumber: seed.EmployeeNumber,
                 fullNameEn: seed.FullNameEn,
-                jobTitleAr: seed.JobTitleAr,
+                jobTitleId: JobTitleIds[seed.JobTitle],
                 email: seed.Email,
                 phone: seed.Phone);
 
@@ -144,7 +180,19 @@ public sealed class EmployeeSeeder : ISeeder
                     $"Invalid employee seed data '{seed.EmployeeNumber}': {employeeResult.Error.Code} - {employeeResult.Error.Description}");
             }
 
-            db.Employees.Add(employeeResult.Value);
+            var employee = employeeResult.Value;
+            db.Employees.Add(employee);
+
+            // Every employee starts with an appointment line so the transfer history is never empty.
+            var appointment = EmployeeTransfer.Create(
+                employee.EmployeeId, null, employee.DepartmentId, employee.HireDate);
+            if (appointment.IsFailure)
+            {
+                throw new InvalidOperationException(
+                    $"Invalid appointment data '{seed.EmployeeNumber}': {appointment.Error.Code} - {appointment.Error.Description}");
+            }
+
+            db.EmployeeTransfers.Add(appointment.Value);
             await db.SaveChangesAsync(cancellationToken);
             existingNumbers.Add(seed.EmployeeNumber);
         }

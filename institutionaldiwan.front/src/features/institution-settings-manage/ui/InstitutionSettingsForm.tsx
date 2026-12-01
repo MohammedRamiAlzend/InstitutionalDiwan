@@ -56,6 +56,7 @@ function toFormValues(setting: InstitutionSettingResponse): InstitutionSettingsF
     archiveDiwanDepartmentId: setting.archiveDiwanDepartmentId ?? NONE,
     otherDiwansMayCreateDocuments: setting.otherDiwansMayCreateDocuments,
     requireCentralDiwanRouting: setting.requireCentralDiwanRouting,
+    defaultAnnualPaidLeaveDays: String(setting.defaultAnnualPaidLeaveDays),
     centralDiwanTransferReason: '',
   }
 }
@@ -96,7 +97,7 @@ export function InstitutionSettingsForm() {
 
 function InstitutionSettingsFormContent({ setting }: { setting: InstitutionSettingResponse }) {
   const hasPermission = useSessionStore((state) => state.hasPermission)
-  const canPickEmployees = hasPermission(Permissions.EmployeeManage)
+  const canPickEmployees = hasPermission(Permissions.EmployeeView)
 
   const departmentsQuery = useDepartments()
   const modeQuery = useLookupEntries(LOOKUP_SLUGS.NumberingModes)
@@ -203,6 +204,7 @@ function InstitutionSettingsFormContent({ setting }: { setting: InstitutionSetti
           values.archiveDiwanDepartmentId === NONE ? null : values.archiveDiwanDepartmentId,
         otherDiwansMayCreateDocuments: values.otherDiwansMayCreateDocuments,
         requireCentralDiwanRouting: values.requireCentralDiwanRouting,
+        defaultAnnualPaidLeaveDays: Number(values.defaultAnnualPaidLeaveDays),
         centralDiwanTransferReason: changed
           ? values.centralDiwanTransferReason.trim()
           : null,
@@ -271,6 +273,24 @@ function InstitutionSettingsFormContent({ setting }: { setting: InstitutionSetti
               invalid={Boolean(errors.defaultTimezone)}
               {...register('defaultTimezone')}
             />
+          </FormField>
+
+          <FormField
+            labelKey="institution.paid-leave"
+            htmlFor="institution-paid-leave"
+            required
+            error={errors.defaultAnnualPaidLeaveDays?.message}
+          >
+            <Input
+              id="institution-paid-leave"
+              type="number"
+              min={15}
+              max={365}
+              dir="ltr"
+              invalid={Boolean(errors.defaultAnnualPaidLeaveDays)}
+              {...register('defaultAnnualPaidLeaveDays')}
+            />
+            <p className="mt-1 text-xs text-muted">{t('institution.paid-leave-hint')}</p>
           </FormField>
         </div>
       </Section>

@@ -97,6 +97,7 @@ internal sealed class UpdateInstitutionSettingsCommandHandler
             request.LogoPath,
             request.DefaultTimezone,
             request.CentralDiwanTransferReason,
+            request.DefaultAnnualPaidLeaveDays,
             utcNow: _unitOfWork.UtcNow);
 
         if (updateResult.IsFailure)

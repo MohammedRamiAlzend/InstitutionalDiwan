@@ -89,7 +89,7 @@ export function DepartmentHierarchyTree() {
   const treeQuery = useDepartmentTree()
   const listQuery = useDepartments({ enabled: view === 'table' })
   const { data: departmentTypes } = useLookupEntries(LOOKUP_SLUGS.DepartmentTypes)
-  const canViewEmployees = useSessionStore((state) => state.hasPermission(Permissions.EmployeeManage))
+  const canViewEmployees = useSessionStore((state) => state.hasPermission(Permissions.EmployeeView))
   const [employeesVisible, setEmployeesVisible] = useState(false)
   const showEmployees = canViewEmployees && employeesVisible
 

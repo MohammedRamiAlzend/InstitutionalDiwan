@@ -29,6 +29,8 @@ export const INSTITUTION_SETTINGS_LABELS = {
   'institution.other-create.label': 'السماح للدواوين الأخرى بإنشاء وثائق',
   'institution.other-create.description':
     'عند إيقافه ينشئ الديوان المركزي وحده الوثائق، وتصل الدواوين الأخرى بالإحالة.',
+  'institution.paid-leave': 'الاستحقاق السنوي الافتراضي للإجازة المدفوعة (أيام)',
+  'institution.paid-leave-hint': 'الحد الأدنى 15 يومًا؛ يُطبَّق على الموظفين الذين لا يملكون استحقاقًا فرديًا.',
   'institution.routing.label': 'إلزام مرور الحركات بالديوان المركزي',
   'institution.routing.description':
     'عند تفعيله لا تنتقل الوثيقة بين قسمين عاديين مباشرة، بل تمر بالديوان المركزي. عند إيقافه تنتقل الحركات بين الأقسام مباشرة.',
@@ -72,6 +74,9 @@ export const INSTITUTION_SETTINGS_LABELS = {
   'institution.validation.name-ar-max': 'اسم المؤسسة بالعربية يتجاوز الحد الأقصى للأحرف.',
   'institution.validation.name-en-max': 'اسم المؤسسة بالإنجليزية يتجاوز الحد الأقصى للأحرف.',
   'institution.validation.timezone-required': 'المنطقة الزمنية الافتراضية مطلوبة.',
+  'institution.validation.paid-leave-required': 'الاستحقاق السنوي للإجازة المدفوعة مطلوب.',
+  'institution.validation.paid-leave-min': 'لا يمكن أن يقل الاستحقاق السنوي للإجازة المدفوعة عن 15 يومًا.',
+  'institution.validation.paid-leave-max': 'الاستحقاق السنوي للإجازة المدفوعة لا يتجاوز 365 يومًا.',
   'institution.validation.timezone-max': 'المنطقة الزمنية تتجاوز الحد الأقصى للأحرف.',
   'institution.validation.mode-required': 'اختر نمط الترقيم.',
   'institution.validation.reset-required': 'اختر سياسة تصفير الترقيم.',

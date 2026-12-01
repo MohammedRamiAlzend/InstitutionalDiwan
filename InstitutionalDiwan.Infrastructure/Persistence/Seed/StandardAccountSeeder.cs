@@ -99,6 +99,14 @@ public sealed class StandardAccountSeeder : ISeeder
 
                 employee = employeeResult.Value;
                 db.Employees.Add(employee);
+
+                var appointment = EmployeeTransfer.Create(
+                    employee.EmployeeId, null, employee.DepartmentId, employee.HireDate);
+                if (appointment.IsFailure)
+                    throw new InvalidOperationException(
+                        $"Invalid appointment data '{seed.EmployeeNumber}': {appointment.Error.Code} - {appointment.Error.Description}");
+
+                db.EmployeeTransfers.Add(appointment.Value);
             }
 
             var userResult = User.Create(

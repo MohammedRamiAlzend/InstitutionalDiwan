@@ -1,3 +1,4 @@
+using InstitutionalDiwan.Domain.Common;
 using InstitutionalDiwan.Domain.Entities.Identity;
 using InstitutionalDiwan.Domain.Entities.Numbering;
 using InstitutionalDiwan.Domain.Entities.Organization;
@@ -89,6 +90,10 @@ public sealed class InstitutionSettingConfiguration : IEntityTypeConfiguration<I
             .HasDefaultValue(true)
             .IsRequired();
         builder.Property(x => x.ResponsibleEmployeeId).HasColumnName("ResponsibleEmployeeId");
+        builder.Property(x => x.DefaultAnnualPaidLeaveDays)
+            .HasColumnName("DefaultAnnualPaidLeaveDays")
+            .HasDefaultValue(PaidLeavePolicy.MinimumPaidDays)
+            .IsRequired();
         builder.Property(x => x.DriveDefaultQuotaBytes)
             .HasColumnName("DriveDefaultQuotaBytes")
             .HasDefaultValue(InstitutionSetting.DefaultDriveQuotaBytes)

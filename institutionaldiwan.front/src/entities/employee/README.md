@@ -5,10 +5,10 @@ Models Module 02 `Employee` (`EmployeeResponse`) as its own entity slice; writes
 ## Contents
 | File | Purpose |
 | --- | --- |
-| `model/types.ts` | `EmployeeResponse` and `EmployeeListParams` (`page`, `pageSize`, optional `search`, `departmentId`, `includeSubDepartments`, `sortBy`, `sortDescending`). |
-| `api/employeeApi.ts` | Paged `GET /api/employees` (trims `search`, omits it when empty; forwards `departmentId` and `includeSubDepartments` only when a department is selected; forwards `sortBy`/`sortDescending`) and `GET /api/employees/{id}`. |
+| `model/types.ts` | `EmployeeResponse` (including `hireDate`, `jobTitleId`/`jobTitleNameAr`, `contractTypeId`/`contractTypeNameAr`, `nationalId`, `paidLeaveOverride`), `EmployeeLeaveResponse`, `EmployeeLeaveSummaryResponse` (year, entitled/used/remaining paid days, unpaid days, the year's leaves) and `EmployeeListParams` (`page`, `pageSize`, optional `search`, `departmentId`, `includeSubDepartments`, `sortBy`, `sortDescending`). |
+| `api/employeeApi.ts` | `leaves(employeeId, year?)` and `leaveSummary(employeeId, year?)` for the ledger, plus paged `GET /api/employees` (trims `search`, omits it when empty; forwards `departmentId` and `includeSubDepartments` only when a department is selected; forwards `sortBy`/`sortDescending`) and `GET /api/employees/{id}`. |
 | `model/options.ts` | `useEmployeeOptions` (paged `GET /api/identity-options/employees`) and `useEmployeeOptionById` for labels only — no contact data, accepted by `USER_MANAGE` **or** `DEPARTMENT_MANAGE` **or** `EMPLOYEE_MANAGE`. |
-| `model/queries.ts` | `employeeKeys` (`all`/`lists`/`list(params)`/`detail`), `useEmployees` (keeps previous page via `placeholderData`, 60 s stale time), and `useEmployeeById` (disabled without an id). |
+| `model/queries.ts` | `employeeKeys` (`all`/`lists`/`list(params)`/`detail`/`transfers(employeeId)`/`leaves(employeeId, year)`/`leaveSummary(employeeId, year)`), `useEmployeeTransfers` (append-only department history), `useEmployeeLeaves` and `useEmployeeLeaveSummary` (30 s stale time),  `useEmployees` (keeps previous page via `placeholderData`, 60 s stale time), and `useEmployeeById` (disabled without an id). |
 | `ui/EmployeePicker.tsx` | Controlled nullable employee selector with 300 ms debounced search, 20-item pages, selected-record lookup, and Arabic list-error retry. |
 | `ui/EmployeeLabel.tsx` | `EmployeeLabel`: Arabic full name plus short id for an employee reference (via `useEmployeeOptionById`); falls back to the short id alone. |
 | `index.ts` | Public barrel exporting types, query keys, hooks, and `EmployeePicker`. |
@@ -32,10 +32,15 @@ Models Module 02 `Employee` (`EmployeeResponse`) as its own entity slice; writes
 | --- | --- |
 | `model/`, `api/`, `index.ts` | Implemented. |
 | `ui/EmployeePicker.tsx` | Implemented and verified in the department, user, and institution-settings forms. |
-| `features/employee-manage` (create/edit/activate) | Implemented (Phase 5). |
+| `features/employee-manage` (create/edit/activate/transfer/leaves) | Implemented (Phase 5; HR phases 3–4). |
+| Leave reads (`useEmployeeLeaves`, `useEmployeeLeaveSummary`) | Implemented; build and lint pass, no live-API run yet. |
 ## Change Log
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-11-30 | Buffy | Phase 4 of `plans/employee-hr-basics.md`: added `EmployeeLeaveResponse`/`EmployeeLeaveSummaryResponse`, `employeeApi.leaves`/`leaveSummary`, the `leaves`/`leaveSummary` keys and the two hooks; `EmployeeResponse` carries `paidLeaveOverride`. |
+| 2026-11-30 | Buffy | Phase 3 of `plans/employee-hr-basics.md`: added `EmployeeTransferResponse`, `employeeApi.transfers`, the `transfers(employeeId)` query key and `useEmployeeTransfers`. |
+| 2026-11-30 | Buffy | Phase 6 of `plans/employee-hr-basics.md`: `EmployeeResponse` no longer carries the legacy `jobTitleAr`; job titles come from `jobTitleNameAr`.
+| 2026-11-30 | Buffy | Phase 2 of `plans/employee-hr-basics.md`: `EmployeeResponse` carries `hireDate`, `jobTitleId`/`jobTitleNameAr`, `contractTypeId`/`contractTypeNameAr` and `nationalId`; the legacy `jobTitleAr` stays for read until phase 6. |
 | 2026-11-18 | Qoder | UI labels Phase 4 (ب5-متبقٍ): `EmployeePicker` search placeholder/aria, fallback option label, results/page line, retry and prev/next buttons read from the catalog (`employee.picker.*`, `common.action.retry`) via `t()`/`<Label>`. |
 | 2026-11-04 | Claude | Added `EmployeeLabel` («name + short id»). |
 | 2026-10-28 | agent | Added `model/options.ts` for the permission-scoped `identity-options` picker reads, documented list sorting, and recorded picker verification in the department, user, and settings forms. |

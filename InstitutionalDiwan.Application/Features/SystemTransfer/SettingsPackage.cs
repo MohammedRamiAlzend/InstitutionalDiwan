@@ -1,3 +1,5 @@
+using InstitutionalDiwan.Domain.Common;
+
 namespace InstitutionalDiwan.Application.Features.SystemTransfer;
 
 /// <summary>
@@ -129,6 +131,9 @@ public sealed record SettingsPackageSettings
 
     public bool RequireCentralDiwanRouting { get; init; } = true;
 
+    /// <summary>Institution-wide paid annual-leave entitlement; omitted imports keep the 15-day floor.</summary>
+    public int DefaultAnnualPaidLeaveDays { get; init; } = PaidLeavePolicy.MinimumPaidDays;
+
     public SettingsPackageDriveSettings? Drive { get; init; }
 }
 
@@ -199,7 +204,18 @@ public sealed record SettingsPackageEmployee
 
     public string DepartmentCode { get; init; } = string.Empty;
 
-    public string? JobTitleAr { get; init; }
+
+    /// <summary>Hire date; filled from the employee's creation date for pre-HR rows.</summary>
+    public DateTime? HireDate { get; init; }
+
+    /// <summary>Contract type lookup id from <c>employee-contract-types</c>.</summary>
+    public int? ContractTypeId { get; init; }
+
+    /// <summary>National id (Latin digits); unique across employees.</summary>
+    public string? NationalId { get; init; }
+
+    /// <summary>Job title lookup id from <c>employee-job-titles</c>.</summary>
+    public int? JobTitleId { get; init; }
 
     public string? Email { get; init; }
 

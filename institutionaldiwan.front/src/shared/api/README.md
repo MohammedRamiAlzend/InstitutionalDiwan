@@ -107,6 +107,7 @@ Used by documents, users, employees, external organizations, audit logs, and int
 | 2026-10-28 | agent | Document Module 01 Department/InstitutionSetting Arabic errors alongside Module 02 Identity; missing settings remain an error, not an automatic create/update trigger. |
 | 2026-10-28 | agent | Added `Identity.NewPasswordSameAsOld` for the change-password form. |
 | 2026-10-28 | agent | Added the user-create/update validation codes (`Identity.UsernameTooShort`, `Identity.PasswordEmpty`, `Identity.PasswordTooShort`, `Identity.UserScopeTypeInvalid`) used by the Phase 3 dialogs. |
+| 2026-11-30 | Buffy | Added the leave codes (`LeaveTypeInvalid`, `LeaveDateRangeInvalid`, `LeaveOverlaps`, `LeaveNoteTooLong`, `LeaveNotFound`, `PaidLeaveExceeded`, `PaidLeaveBelowMinimum`, `PaidLeaveMinimumInvalid`) with Arabic messages. |
 | 2026-10-28 | agent | Added the employee validation codes (`Identity.EmployeeEmailInvalid`, `Identity.EmployeeDepartmentEmpty`) to the Arabic catalog for the `/employees` admin surface. |
 | 2026-10-27 | agent | Extended the Arabic catalog with the remaining Identity validation codes plus Department and Lookup codes so user/role/employee screens never surface English server detail. |
 | 2026-10-27 | agent | Implemented the client for Identity Module 01 and added `errorMessages.ts`: the UI renders Arabic messages from the domain-code catalog, never the English server `detail`. |

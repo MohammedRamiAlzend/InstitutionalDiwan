@@ -58,7 +58,7 @@ public sealed class ExportSettingsPackageQueryTests
             central.DepartmentId,
             employeeNumber: "EMP-0001",
             fullNameEn: "Nihad Abdullah Al-Rifai",
-            jobTitleAr: "مدير الديوان").Value;
+            jobTitleId: JobTitle.DirectorGeneralId).Value;
         employees.Add(employee);
         central.AssignManager(employee.EmployeeId);
 

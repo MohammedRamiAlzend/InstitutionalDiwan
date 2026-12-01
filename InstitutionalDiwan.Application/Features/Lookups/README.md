@@ -5,7 +5,7 @@
 
 ## Purpose
 
-Cross-module CQRS slice backing `LookupsController` (`/api/lookups/{lookup}`). The 33 seeded
+Cross-module CQRS slice backing `LookupsController` (`/api/lookups/{lookup}`). The 39 seeded
 reference tables (`DEPARTMENT_TYPES`, `DOCUMENT_TYPES`, `MOVEMENT_STATUSES`, `AUDIT_ACTION_TYPES`, …)
 are reached through one slug-addressed contract, `ILookupRepository`, so no per-table repository,
 controller, or command is needed. Handlers stay thin: they resolve the slug, delegate to the
@@ -49,4 +49,5 @@ repository, and map the tracked `LookupEntity` into `LookupEntryResponse`.
 | Date | Author | Change |
 | --- | --- | --- |
 | 2026-11-05 | Claude | Added `SetLookupEntryDefaultCommand` + handler and `IsDefault` on `LookupEntryResponse`; one default per catalog, inactive entries cannot be default (`Lookup.DefaultMustBeActive`). |
+| 2026-11-30 | Buffy | Registered the two Phase 1 HR catalogs (`employee-job-titles`, `employee-contract-types`) in the Infrastructure `LookupCatalog`, so both are administered through this slice with no new handler. Catalog count 37 → 39. |
 | 2026-10-19 | opencode | Added the Lookups slice (`ListLookupEntriesQuery`, `GetLookupEntryByIdQuery`, `CreateLookupEntryCommand`, `RelabelLookupEntryCommand`, `DeactivateLookupEntryCommand`, `ActivateLookupEntryCommand` + validators/handlers) and `LookupEntryResponse` to expose the 33 seeded reference catalogs over HTTP. |

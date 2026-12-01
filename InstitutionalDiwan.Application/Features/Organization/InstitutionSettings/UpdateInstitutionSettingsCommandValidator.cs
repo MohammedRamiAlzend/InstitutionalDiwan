@@ -1,4 +1,5 @@
 using FluentValidation;
+using InstitutionalDiwan.Domain.Common;
 
 namespace InstitutionalDiwan.Application.Features.Organization.InstitutionSettings;
 
@@ -32,5 +33,10 @@ public sealed class UpdateInstitutionSettingsCommandValidator
 
         RuleFor(command => command.CentralDiwanTransferReason)
             .MaximumLength(1000);
+
+        RuleFor(command => command.DefaultAnnualPaidLeaveDays)
+            .GreaterThanOrEqualTo(PaidLeavePolicy.MinimumPaidDays)
+            .WithErrorCode("Identity.PaidLeaveMinimumInvalid")
+            .LessThanOrEqualTo(365);
     }
 }

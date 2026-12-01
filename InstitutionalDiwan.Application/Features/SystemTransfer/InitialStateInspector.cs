@@ -25,11 +25,16 @@ public static class InitialStateCatalog
     public const string UserRoles = "UserRoles";
     public const string RolePermissions = "RolePermissions";
     public const string Employees = "Employees";
+    public const string EmployeeTransfers = "EmployeeTransfers";
+    public const string EmployeeLeaves = "EmployeeLeaves";
     public const string UserDepartmentAssignments = "UserDepartmentAssignments";
     public const string DocumentAccessGrants = "DocumentAccessGrants";
     public const string UserScopeTypes = "UserScopeTypes";
     public const string AssignmentTypes = "AssignmentTypes";
     public const string AccessLevels = "AccessLevels";
+    public const string JobTitles = "JobTitles";
+    public const string ContractTypes = "ContractTypes";
+    public const string LeaveTypes = "LeaveTypes";
 
     // Correspondence
     public const string Documents = "Documents";
@@ -139,6 +144,8 @@ public static class InitialStateCatalog
         {
             [Users] = "Accounts other than the seeded superadmin exist.",
             [Employees] = "Employees exist.",
+            [EmployeeTransfers] = "Employee department transfers exist.",
+            [EmployeeLeaves] = "Employee leaves exist.",
             [Departments] = "Departments other than the seeded CENTRAL_DIWAN exist.",
             [DocumentAccessGrants] = "Document access grants exist.",
             [Documents] = "Documents exist.",
@@ -191,7 +198,7 @@ public static class InitialStateCatalog
     {
         DepartmentTypes, NumberingModes, InstitutionSettings, InstitutionLogos,
         Roles, PermissionsTable, UserRoles, RolePermissions, UserDepartmentAssignments,
-        UserScopeTypes, AssignmentTypes, AccessLevels,
+        UserScopeTypes, AssignmentTypes, AccessLevels, JobTitles, ContractTypes, LeaveTypes,
         DocumentTypes, DocumentStatusTypes, DocumentDirections, DocumentConfidentialityLevels,
         DocumentPriorityLevels, ParticipantRoles, ParticipantTargetTypes, OrganizationTypes,
         DocumentPersonRoles, Genders, Nationalities,

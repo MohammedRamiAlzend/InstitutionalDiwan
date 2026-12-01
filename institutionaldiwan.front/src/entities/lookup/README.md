@@ -43,6 +43,7 @@ Reads the seeded reference ("lookup") catalogs through `GET /api/lookups/{lookup
 | 2026-10-29 | agent | Module 09: added the `audit-action-types` and `audit-entity-types` slugs with seeded Arabic placeholders plus the `AUDIT_ACTION_TYPE` / `AUDIT_ENTITY_TYPE` ID re-exports used by the audit grid. |
 | 2026-10-29 | agent | Module 03 Phase 7: added the `organization-types` slug with the seeded Arabic placeholders (حكومي/خاص/دولي/فرد) and the `ORGANIZATION_TYPE` re-export used by the external-organization form and grid. |
 | 2026-10-29 | agent | Module 03 Phase 6: added the `movement-types`, `movement-statuses`, `movement-step-statuses`, and `movement-event-types` slugs with seeded Arabic placeholders, plus the shared movement ID re-exports used by the movement badges and routing dialogs. |
+| 2026-11-30 | Buffy | Added the `leave-types` slug and its seeded Arabic placeholders (مدفوعة/غير مدفوعة/مرضية) used by the leave dialog. |
 | 2026-10-28 | agent | Module 03 Phase 3: added `participant-roles` and `participant-target-types` slugs with deterministic IDs and seeded Arabic placeholders for the participant dialogs. |
 | 2026-10-28 | agent | Module 03 Phase 2: added the five document lookup slugs, their deterministic IDs and seeded Arabic placeholders, `DOCUMENT_TYPE_DIRECTION`, and exported them through the barrel. |
 | 2026-10-28 | agent | Document `numbering-modes` and `numbering-reset-policies`, their shared deterministic IDs, and seeded Arabic placeholders used by institution settings. |

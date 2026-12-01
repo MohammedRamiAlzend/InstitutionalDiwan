@@ -13,6 +13,8 @@ public sealed class SeedingModeTests
     private static readonly ISeeder[] Seeders =
     {
         new UserScopeTypeSeeder(),
+        new JobTitleSeeder(),
+        new ContractTypeSeeder(),
         new DepartmentTypeSeeder(),
         new NumberingModeSeeder(),
         new NumberingResetPolicySeeder(),

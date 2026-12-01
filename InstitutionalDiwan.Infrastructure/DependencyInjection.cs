@@ -93,6 +93,8 @@ public static class DependencyInjection
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IPermissionRepository, PermissionRepository>();
         services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+        services.AddScoped<IEmployeeTransferRepository, EmployeeTransferRepository>();
+        services.AddScoped<IEmployeeLeaveRepository, EmployeeLeaveRepository>();
         services.AddScoped<IDocumentAccessGrantRepository, DocumentAccessGrantRepository>();
         services.AddScoped<IDepartmentRepository, DepartmentRepository>();
         services.AddScoped<IDepartmentTypeRepository, DepartmentTypeRepository>();
@@ -146,6 +148,9 @@ public static class DependencyInjection
         services.AddScoped<ISeeder, UserScopeTypeSeeder>();
         services.AddScoped<ISeeder, AssignmentTypeSeeder>();
         services.AddScoped<ISeeder, AccessLevelSeeder>();
+        services.AddScoped<ISeeder, JobTitleSeeder>();
+        services.AddScoped<ISeeder, ContractTypeSeeder>();
+        services.AddScoped<ISeeder, LeaveTypeSeeder>();
         services.AddScoped<ISeeder, ParticipantRoleSeeder>();
         services.AddScoped<ISeeder, ParticipantTargetTypeSeeder>();
         services.AddScoped<ISeeder, OrganizationTypeSeeder>();

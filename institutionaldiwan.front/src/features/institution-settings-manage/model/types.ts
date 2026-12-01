@@ -16,4 +16,6 @@ export interface UpdateInstitutionSettingsRequest {
   otherDiwansMayCreateDocuments: boolean
   /** `false` lets movements between two ordinary departments bypass the Central Diwan. */
   requireCentralDiwanRouting: boolean
+  /** Default paid annual-leave entitlement in days; at least 15. */
+  defaultAnnualPaidLeaveDays: number
 }

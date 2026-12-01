@@ -15,6 +15,8 @@ export interface InstitutionSettingResponse {
   otherDiwansMayCreateDocuments: boolean
   /** When true, movements between two ordinary departments must pass through the Central Diwan. */
   requireCentralDiwanRouting: boolean
+  /** Institution-wide paid annual-leave entitlement, never below 15 days. */
+  defaultAnnualPaidLeaveDays: number
   responsibleEmployeeId: string | null
   updatedAt: string
 }

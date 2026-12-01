@@ -1,3 +1,4 @@
+using InstitutionalDiwan.Domain.Common;
 using InstitutionalDiwan.Domain.Entities.Organization;
 
 namespace InstitutionalDiwan.Application.Features.Organization.InstitutionSettings;
@@ -17,7 +18,8 @@ public sealed record InstitutionSettingResponse(
     Guid? ArchiveDiwanDepartmentId = null,
     bool OtherDiwansMayCreateDocuments = true,
     DateTime? LogoUpdatedAt = null,
-    bool RequireCentralDiwanRouting = true)
+    bool RequireCentralDiwanRouting = true,
+    int DefaultAnnualPaidLeaveDays = PaidLeavePolicy.MinimumPaidDays)
 {
     public static InstitutionSettingResponse From(InstitutionSetting setting) => new(
         setting.SettingId,
@@ -33,5 +35,6 @@ public sealed record InstitutionSettingResponse(
         setting.ArchiveDiwanDepartmentId,
         setting.OtherDiwansMayCreateDocuments,
         setting.LogoUpdatedAt,
-        setting.RequireCentralDiwanRouting);
+        setting.RequireCentralDiwanRouting,
+        setting.DefaultAnnualPaidLeaveDays);
 }

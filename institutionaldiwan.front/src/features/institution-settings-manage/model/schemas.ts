@@ -27,6 +27,16 @@ export const institutionSettingsSchema = z.object({
   otherDiwansMayCreateDocuments: z.boolean(),
   /** False lets movements between two ordinary departments bypass the Central Diwan. */
   requireCentralDiwanRouting: z.boolean(),
+  /** Kept as text so the input stays controlled; converted on submit. */
+  defaultAnnualPaidLeaveDays: z
+    .string()
+    .trim()
+    .min(1, t('institution.validation.paid-leave-required'))
+    .refine(
+      (value) => Number.isInteger(Number(value)) && Number(value) >= 15,
+      t('institution.validation.paid-leave-min'),
+    )
+    .refine((value) => Number(value) <= 365, t('institution.validation.paid-leave-max')),
   centralDiwanTransferReason: z
     .string()
     .trim()

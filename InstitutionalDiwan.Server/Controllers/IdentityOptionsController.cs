@@ -20,12 +20,13 @@ public sealed class IdentityOptionsController(ISender sender, IAuthorizationServ
 {
     [HttpGet("departments")]
     [EndpointSummary("Lists minimal department options for administrative and document forms.")]
-    [EndpointDescription("Returns departmentId, code, nameAr and isActive, including inactive labels for existing references. Requires any one of USER_MANAGE, EMPLOYEE_MANAGE, DEPARTMENT_MANAGE, DOCUMENT_VIEW, DOCUMENT_CREATE or DOCUMENT_EDIT. Does not grant department administration. Responses: 200 (options), 401 (unauthenticated), 403 (no allowed permission).")]
+    [EndpointDescription("Returns departmentId, code, nameAr and isActive, including inactive labels for existing references. Requires any one of USER_MANAGE, EMPLOYEE_VIEW, EMPLOYEE_MANAGE, DEPARTMENT_MANAGE, DOCUMENT_VIEW, DOCUMENT_CREATE or DOCUMENT_EDIT. Does not grant department administration. Responses: 200 (options), 401 (unauthenticated), 403 (no allowed permission).")]
     [ProducesResponseType<IReadOnlyCollection<DepartmentOptionResponse>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Departments(CancellationToken cancellationToken)
     {
-        if (!await CanReadAsync(Permissions.UserManage, Permissions.EmployeeManage, Permissions.DepartmentManage,
-                Permissions.DocumentView, Permissions.DocumentCreate, Permissions.DocumentEdit))
+        if (!await CanReadAsync(Permissions.UserManage, Permissions.EmployeeView, Permissions.EmployeeManage,
+                Permissions.DepartmentManage, Permissions.DocumentView, Permissions.DocumentCreate,
+                Permissions.DocumentEdit))
             return Forbid();
         return (await sender.Send(new ListDepartmentOptionsQuery(), cancellationToken)).ToActionResult();
     }
@@ -42,7 +43,7 @@ public sealed class IdentityOptionsController(ISender sender, IAuthorizationServ
 
     [HttpGet("employees")]
     [EndpointSummary("Searches a page of minimal employee options.")]
-    [EndpointDescription("Returns employeeId, fullNameAr, employeeNumber and isActive in a paged envelope. Search matches names or employee number; includes inactive rows for display, not new selection. Requires USER_MANAGE, DEPARTMENT_MANAGE or EMPLOYEE_MANAGE. No contact details are returned. Responses: 200 (page), 401 (unauthenticated), 403 (no allowed permission).")]
+    [EndpointDescription("Returns employeeId, fullNameAr, employeeNumber and isActive in a paged envelope. Search matches names or employee number; includes inactive rows for display, not new selection. Requires USER_MANAGE, DEPARTMENT_MANAGE, EMPLOYEE_VIEW or EMPLOYEE_MANAGE. No contact details are returned. Responses: 200 (page), 401 (unauthenticated), 403 (no allowed permission).")]
     [ProducesResponseType<PagedResult<EmployeeOptionResponse>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Employees(
         [FromQuery, Description("One-based page number. Example: 2.")] int page = 1,
@@ -50,21 +51,23 @@ public sealed class IdentityOptionsController(ISender sender, IAuthorizationServ
         [FromQuery, Description("Name or employee-number search term. Example: EMP-101.")] string? search = null,
         CancellationToken cancellationToken = default)
     {
-        if (!await CanReadAsync(Permissions.UserManage, Permissions.DepartmentManage, Permissions.EmployeeManage))
+        if (!await CanReadAsync(Permissions.UserManage, Permissions.DepartmentManage, Permissions.EmployeeView,
+                Permissions.EmployeeManage))
             return Forbid();
         return (await sender.Send(new ListEmployeeOptionsQuery(page, pageSize, search), cancellationToken)).ToActionResult();
     }
 
     [HttpGet("employees/{employeeId:guid}")]
     [EndpointSummary("Resolves the minimal label of a selected employee.")]
-    [EndpointDescription("Returns employeeId, fullNameAr, employeeNumber and isActive, even for an inactive existing selection. Requires USER_MANAGE, DEPARTMENT_MANAGE or EMPLOYEE_MANAGE; does not expose full employee details. Responses: 200 (option), 401 (unauthenticated), 403 (no allowed permission), 404 (employee not found).")]
+    [EndpointDescription("Returns employeeId, fullNameAr, employeeNumber and isActive, even for an inactive existing selection. Requires USER_MANAGE, DEPARTMENT_MANAGE, EMPLOYEE_VIEW or EMPLOYEE_MANAGE; does not expose full employee details. Responses: 200 (option), 401 (unauthenticated), 403 (no allowed permission), 404 (employee not found).")]
     [ProducesResponseType<EmployeeOptionResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Employee(
         [Description("Selected employee identifier (GUID). Example: 3fa85f64-5717-4562-b3fc-2c963f66afa6.")] Guid employeeId,
         CancellationToken cancellationToken)
     {
-        if (!await CanReadAsync(Permissions.UserManage, Permissions.DepartmentManage, Permissions.EmployeeManage))
+        if (!await CanReadAsync(Permissions.UserManage, Permissions.DepartmentManage, Permissions.EmployeeView,
+                Permissions.EmployeeManage))
             return Forbid();
         return (await sender.Send(new GetEmployeeOptionQuery(employeeId), cancellationToken)).ToActionResult();
     }

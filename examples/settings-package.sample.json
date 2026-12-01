@@ -18,6 +18,7 @@
       "responsibleEmployeeNumber": "EMP-0001",
       "otherDiwansMayCreateDocuments": true,
       "requireCentralDiwanRouting": true,
+      "defaultAnnualPaidLeaveDays": 15,
       "drive": {
         "defaultQuotaBytes": 5368709120,
         "maxFileSizeBytes": 209715200,
@@ -87,7 +88,10 @@
         "fullNameAr": "نهاد عبد الله الرفاعي",
         "fullNameEn": "Nihad Abdullah Al-Rifai",
         "departmentCode": "CENTRAL_DIWAN",
-        "jobTitleAr": "مدير الديوان",
+        "hireDate": "2018-01-15T00:00:00",
+        "contractTypeId": 1,
+        "nationalId": "0123456789",
+        "jobTitleId": 3,
         "email": null,
         "phone": null,
         "isActive": true

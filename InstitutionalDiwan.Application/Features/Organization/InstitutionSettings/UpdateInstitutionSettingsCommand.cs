@@ -1,4 +1,5 @@
 using InstitutionalDiwan.Application.Abstractions.Messaging;
+using InstitutionalDiwan.Domain.Common;
 
 namespace InstitutionalDiwan.Application.Features.Organization.InstitutionSettings;
 
@@ -23,4 +24,5 @@ public sealed record UpdateInstitutionSettingsCommand(
     string? CentralDiwanTransferReason = null,
     Guid? ArchiveDiwanDepartmentId = null,
     bool OtherDiwansMayCreateDocuments = true,
-    bool RequireCentralDiwanRouting = true) : ICommand<InstitutionSettingResponse>;
+    bool RequireCentralDiwanRouting = true,
+    int DefaultAnnualPaidLeaveDays = PaidLeavePolicy.MinimumPaidDays) : ICommand<InstitutionSettingResponse>;

@@ -1,9 +1,10 @@
 import { useMemo } from 'react'
 import { Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Briefcase, Hash, Mail, Phone, UserRound } from 'lucide-react'
+import { CalendarDays, Hash, Mail, Phone, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
 import { useDepartmentOptions } from '@/entities/department'
+import { LOOKUP_SLUGS, useLookupEntries } from '@/entities/lookup'
 import type { EmployeeResponse } from '@/entities/employee'
 import { useSessionStore } from '@/entities/user'
 import { toArabicErrorMessage } from '@/shared/api'
@@ -34,6 +35,8 @@ export function EmployeeFormDialog({
   const canManageDepartments = hasPermission(Permissions.EmployeeManage)
 
   const departmentsQuery = useDepartmentOptions({ enabled: open && canManageDepartments })
+  const jobTitlesQuery = useLookupEntries(LOOKUP_SLUGS.JobTitles, { enabled: open })
+  const contractTypesQuery = useLookupEntries(LOOKUP_SLUGS.ContractTypes, { enabled: open })
 
   const createMutation = useCreateEmployeeMutation()
   const updateMutation = useUpdateEmployeeMutation()
@@ -54,6 +57,34 @@ export function EmployeeFormDialog({
     return options
   }, [departmentsQuery.data, employee])
 
+  const jobTitleOptions = useMemo(() => {
+    const options = (jobTitlesQuery.data ?? []).map((entry) => ({
+      value: String(entry.id),
+      label: entry.descAr,
+    }))
+    if (employee?.jobTitleId && !options.some((option) => option.value === String(employee.jobTitleId))) {
+      options.unshift({
+        value: String(employee.jobTitleId),
+        label: employee.jobTitleNameAr ?? String(employee.jobTitleId),
+      })
+    }
+    return options
+  }, [jobTitlesQuery.data, employee])
+
+  const contractTypeOptions = useMemo(() => {
+    const options = (contractTypesQuery.data ?? []).map((entry) => ({
+      value: String(entry.id),
+      label: entry.descAr,
+    }))
+    if (employee?.contractTypeId && !options.some((option) => option.value === String(employee.contractTypeId))) {
+      options.unshift({
+        value: String(employee.contractTypeId),
+        label: employee.contractTypeNameAr ?? String(employee.contractTypeId),
+      })
+    }
+    return options
+  }, [contractTypesQuery.data, employee])
+
   const {
     register,
     control,
@@ -67,7 +98,10 @@ export function EmployeeFormDialog({
       departmentId: employee?.departmentId ?? '',
       employeeNumber: employee?.employeeNumber ?? '',
       fullNameEn: employee?.fullNameEn ?? '',
-      jobTitleAr: employee?.jobTitleAr ?? '',
+      hireDate: employee?.hireDate ? employee.hireDate.slice(0, 10) : '',
+      jobTitleId: employee?.jobTitleId ? String(employee.jobTitleId) : '',
+      contractTypeId: employee?.contractTypeId ? String(employee.contractTypeId) : '',
+      nationalId: employee?.nationalId ?? '',
       email: employee?.email ?? '',
       phone: employee?.phone ?? '',
     },
@@ -79,7 +113,11 @@ export function EmployeeFormDialog({
       departmentId: values.departmentId,
       employeeNumber: values.employeeNumber || null,
       fullNameEn: values.fullNameEn || null,
-      jobTitleAr: values.jobTitleAr || null,
+      // The legacy free-text title is kept as-is until it is dropped (plan phase 6).
+      hireDate: values.hireDate,
+      jobTitleId: values.jobTitleId ? Number(values.jobTitleId) : null,
+      contractTypeId: values.contractTypeId ? Number(values.contractTypeId) : null,
+      nationalId: values.nationalId || null,
       email: values.email || null,
       phone: values.phone || null,
     }
@@ -207,13 +245,60 @@ export function EmployeeFormDialog({
           />
         </FormField>
 
-        <FormField labelKey="employee.column.job-title" error={errors.jobTitleAr?.message}>
+        <FormField labelKey="employee.form.hire-date" required error={errors.hireDate?.message}>
           <Input
-            id="employee-job-title"
-            placeholder={t('employee.form.job-title-placeholder')}
-            startIcon={<Briefcase className="size-4" aria-hidden />}
-            invalid={Boolean(errors.jobTitleAr)}
-            {...register('jobTitleAr')}
+            id="employee-hire-date"
+            type="date"
+            dir="ltr"
+            startIcon={<CalendarDays className="size-4" aria-hidden />}
+            invalid={Boolean(errors.hireDate)}
+            {...register('hireDate')}
+          />
+        </FormField>
+
+        <FormField labelKey="employee.column.job-title" error={errors.jobTitleId?.message}>
+          <Controller
+            control={control}
+            name="jobTitleId"
+            render={({ field }) => (
+              <Select
+                value={field.value || undefined}
+                onValueChange={field.onChange}
+                options={jobTitleOptions}
+                disabled={pending || jobTitlesQuery.isLoading}
+                placeholder={t('employee.form.job-title-placeholder')}
+                aria-label={t('employee.column.job-title')}
+              />
+            )}
+          />
+        </FormField>
+
+        <FormField labelKey="employee.column.contract-type" error={errors.contractTypeId?.message}>
+          <Controller
+            control={control}
+            name="contractTypeId"
+            render={({ field }) => (
+              <Select
+                value={field.value || undefined}
+                onValueChange={field.onChange}
+                options={contractTypeOptions}
+                disabled={pending || contractTypesQuery.isLoading}
+                placeholder={t('employee.form.contract-type-placeholder')}
+                aria-label={t('employee.column.contract-type')}
+              />
+            )}
+          />
+        </FormField>
+
+        <FormField labelKey="employee.column.national-id" error={errors.nationalId?.message}>
+          <Input
+            id="employee-national-id"
+            dir="ltr"
+            inputMode="numeric"
+            placeholder={t('employee.form.national-id-placeholder')}
+            startIcon={<Hash className="size-4" aria-hidden />}
+            invalid={Boolean(errors.nationalId)}
+            {...register('nationalId')}
           />
         </FormField>
 

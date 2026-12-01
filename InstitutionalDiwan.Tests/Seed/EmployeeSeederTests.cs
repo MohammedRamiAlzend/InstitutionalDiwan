@@ -14,6 +14,7 @@ public sealed class EmployeeSeederTests
     private static async Task SeedPrerequisitesAsync(DiwanDbContext db)
     {
         await new DepartmentTypeSeeder().SeedAsync(Context(db));
+        await new JobTitleSeeder().SeedAsync(Context(db));
         await new NumberingModeSeeder().SeedAsync(Context(db));
         await new NumberingResetPolicySeeder().SeedAsync(Context(db));
         await new InstitutionSettingSeeder().SeedAsync(Context(db));
@@ -35,7 +36,8 @@ public sealed class EmployeeSeederTests
         var byNumber = await db.Employees.ToDictionaryAsync(employee => employee.EmployeeNumber!);
 
         Assert.Equal(departments["DIR-ADMIN"].DepartmentId, byNumber["EMP-1001"].DepartmentId);
-        Assert.Equal("مدير الشؤون الإدارية والمالية", byNumber["EMP-1001"].JobTitleAr);
+        Assert.Equal(JobTitle.DirectorateDirectorId, byNumber["EMP-1001"].JobTitleId);
+        Assert.Equal(JobTitle.AccountantId, byNumber["EMP-1102"].JobTitleId);
         Assert.Equal(departments["SEC-BUDGET"].DepartmentId, byNumber["EMP-1103"].DepartmentId);
         Assert.Equal(departments["DEP-SYS-DEV"].DepartmentId, byNumber["EMP-2101"].DepartmentId);
 
@@ -77,7 +79,8 @@ public sealed class EmployeeSeederTests
 
         var department = await db.Departments.SingleAsync(d => d.Code == "DIR-ADMIN");
         var existing = Employee.Create(
-            "موظف مخصص", department.DepartmentId, employeeNumber: "EMP-1001", jobTitleAr: "عنوان مخصص");
+            "موظف مخصص", department.DepartmentId, employeeNumber: "EMP-1001",
+            jobTitleId: JobTitle.AdministrativeClerkId);
         Assert.True(existing.IsSuccess);
         db.Employees.Add(existing.Value);
         await db.SaveChangesAsync();
@@ -87,7 +90,7 @@ public sealed class EmployeeSeederTests
         Assert.Equal(28, await db.Employees.CountAsync());
         var employee = await db.Employees.SingleAsync(e => e.EmployeeNumber == "EMP-1001");
         Assert.Equal("موظف مخصص", employee.FullNameAr);
-        Assert.Equal("عنوان مخصص", employee.JobTitleAr);
+        Assert.Equal(JobTitle.AdministrativeClerkId, employee.JobTitleId);
     }
 
     [Fact]

@@ -23,7 +23,7 @@ public sealed class RoleSeeder : ISeeder
         Permissions.DocumentDelete, Permissions.DocumentApprove, Permissions.DocumentArchive,
         Permissions.NumberingView, Permissions.NumberingManage,
         Permissions.DepartmentManage, Permissions.RoleManage, Permissions.UserManage,
-        Permissions.EmployeeManage, Permissions.AccessGrantManage,
+        Permissions.EmployeeView, Permissions.EmployeeManage, Permissions.AccessGrantManage,
         Permissions.ReportView, Permissions.LookupManage,
         Permissions.AuditView, Permissions.AuditManage,
         Permissions.PersonView, Permissions.PersonManage,

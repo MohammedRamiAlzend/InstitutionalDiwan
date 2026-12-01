@@ -58,6 +58,8 @@ read and cache keys remain in `entities/institution-setting`.
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-11-30 | Buffy | The responsible-employee picker now gates on `EMPLOYEE_VIEW` (the `identity-options` reads accept it), so the settings form no longer needs `EMPLOYEE_MANAGE` to label its employee. |
+| 2026-11-30 | Buffy | Added the «الاستحقاق السنوي الافتراضي للإجازة المدفوعة» number field (`defaultAnnualPaidLeaveDays`, 15–365, sent with the update and reset from the response). |
 | 2026-11-25 | Buffy | Added the «إلزام مرور الحركات بالديوان المركزي» checkbox (`requireCentralDiwanRouting`), sent with the settings update and reset from the response. |
 | 2026-11-18 | Qoder | UI labels Phase 4 (ب2): the settings form, logo field and Zod schema resolve all static Arabic through the `institution.*` catalog — section titles/descriptions, field labels (`labelKey`), hints/placeholders/aria, checkbox text, transfer rule, toasts and buttons via `t()` / `<Label>`. The `Asia/Damascus` and English example placeholders stay literal. |
 | 2026-11-12 | Claude | The logo is uploaded as an image (`InstitutionLogoField`) instead of typed as a path; saving the settings also refreshes the branding read. |

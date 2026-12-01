@@ -274,6 +274,9 @@ public static class LookupCatalog
             ["user-scope-types"] = Define(UserScopeType.Create),
             ["assignment-types"] = Define(AssignmentType.Create),
             ["access-levels"] = Define(AccessLevel.Create),
+            ["employee-job-titles"] = Define(JobTitle.Create),
+            ["employee-contract-types"] = Define(ContractType.Create),
+            ["leave-types"] = Define<LeaveType>((id, desc, descAr) => LeaveType.Create(id, desc, descAr)),
 
             // Module 03 — Correspondence
             ["document-directions"] = Define(DocumentDirection.Create),

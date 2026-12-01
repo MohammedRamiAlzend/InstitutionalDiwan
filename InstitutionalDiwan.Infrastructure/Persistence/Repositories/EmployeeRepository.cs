@@ -63,5 +63,14 @@ internal sealed class EmployeeRepository : IEmployeeRepository
         return new PagedList<Employee>(items, totalCount);
     }
 
+    public Task<bool> ExistsByNationalIdAsync(
+        string nationalId,
+        Guid? excludeEmployeeId = null,
+        CancellationToken cancellationToken = default) =>
+        _context.Employees.AnyAsync(
+            employee => employee.NationalId == nationalId &&
+                        (excludeEmployeeId == null || employee.EmployeeId != excludeEmployeeId),
+            cancellationToken);
+
     public void Add(Employee employee) => _context.Employees.Add(employee);
 }

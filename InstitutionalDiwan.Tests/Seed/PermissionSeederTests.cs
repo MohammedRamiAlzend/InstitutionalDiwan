@@ -19,7 +19,7 @@ public sealed class PermissionSeederTests
         await new PermissionSeeder().SeedAsync(Context(db));
 
         var codes = await db.Permissions.Select(p => p.Code).ToListAsync();
-        Assert.Equal(26, codes.Count);
+        Assert.Equal(27, codes.Count);
         Assert.Contains("DOCUMENT_VIEW", codes);
         Assert.Contains("DOCUMENT_APPROVE", codes);
         Assert.Contains("NUMBERING_VIEW", codes);
@@ -27,6 +27,7 @@ public sealed class PermissionSeederTests
         Assert.Contains("DEPARTMENT_MANAGE", codes);
         Assert.Contains("ROLE_MANAGE", codes);
         Assert.Contains("USER_MANAGE", codes);
+        Assert.Contains("EMPLOYEE_VIEW", codes);
         Assert.Contains("EMPLOYEE_MANAGE", codes);
         Assert.Contains("ACCESS_GRANT_MANAGE", codes);
         Assert.Contains("REPORT_VIEW", codes);
@@ -42,7 +43,7 @@ public sealed class PermissionSeederTests
         await seeder.SeedAsync(Context(db));
         await seeder.SeedAsync(Context(db));
 
-        Assert.Equal(26, await db.Permissions.CountAsync());
+        Assert.Equal(27, await db.Permissions.CountAsync());
     }
 
     [Fact]
@@ -56,7 +57,7 @@ public sealed class PermissionSeederTests
 
         await new PermissionSeeder().SeedAsync(Context(db));
 
-        Assert.Equal(26, await db.Permissions.CountAsync());
+        Assert.Equal(27, await db.Permissions.CountAsync());
         Assert.Equal(1, await db.Permissions.CountAsync(p => p.Code == "DOCUMENT_VIEW"));
     }
 }

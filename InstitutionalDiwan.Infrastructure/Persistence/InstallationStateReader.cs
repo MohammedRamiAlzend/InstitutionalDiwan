@@ -20,6 +20,10 @@ public sealed class InstallationStateReader : IInstallationStateReader
                     user => user.Username != SeedAccount.SuperAdminUsername, cancellationToken),
             [InitialStateCatalog.Employees] = (db, cancellationToken) =>
                 db.Employees.CountAsync(cancellationToken),
+            [InitialStateCatalog.EmployeeTransfers] = (db, cancellationToken) =>
+                db.EmployeeTransfers.CountAsync(cancellationToken),
+            [InitialStateCatalog.EmployeeLeaves] = (db, cancellationToken) =>
+                db.EmployeeLeaves.CountAsync(cancellationToken),
             [InitialStateCatalog.Departments] = (db, cancellationToken) =>
                 db.Departments.CountAsync(
                     department => department.Code != SettingsPackageFormat.CentralDiwanCode, cancellationToken),

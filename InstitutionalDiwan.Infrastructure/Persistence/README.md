@@ -21,7 +21,7 @@ without knowing which provider is underneath.
 | `Interceptors/` | 🟡 Partial | `TamperEvidentAuditInterceptor` is registered; domain-event/outbox dispatch is pending. |
 | `Transactions/` | ✅ Written | `EfTransactionManager` / `EfTransactionScope` — commit on success, rollback on dispose. |
 | `Migrations/` | ✅ Written (4) | Consolidated `InitialCreate` — the full SQL Server schema (84 tables, `UX_*`/`IX_*` indexes, FKs), regenerated for .NET 11 — plus `AddUiLabelOverrides` (`UI_LABEL_OVERRIDES`), `Add_Drive_Module`, and `Add_Require_Central_Diwan_Routing` (`INSTITUTION_SETTINGS.RequireCentralDiwanRouting`, default true). |
-| `Seed/` | ✅ Written | `ISeeder` + `SeederRunner` (ordering + environment gating); 34 `LookupSeederBase<T>` seeders, `InstitutionSettingSeeder` (95), `DepartmentSeeder` (96, demo tree), `EmployeeSeeder` (97, demo personnel), `PermissionSeeder` (100), `RoleSeeder` (200), `UserSeeder` (300). |
+| `Seed/` | ✅ Written | `ISeeder` + `SeederRunner` (ordering + environment gating); 36 `LookupSeederBase<T>` seeders, `InstitutionSettingSeeder` (95), `DepartmentSeeder` (96, demo tree), `EmployeeSeeder` (97, demo personnel), `PermissionSeeder` (100), `RoleSeeder` (200), `UserSeeder` (300). |
 
 ## `DiwanDbContext` design
 
@@ -58,12 +58,15 @@ without knowing which provider is underneath.
 | Repository implementations | 🟡 23 of 25 (files, audit, lookups, institution settings, external organizations, movements, document fields, archiving included; relations/notifications pending) |
 | Interceptors | 🟡 `TamperEvidentAuditInterceptor` implemented; outbox interceptor pending |
 | Migrations | ✅ 1 written (consolidated `InitialCreate`, regenerated for .NET 11) |
-| Seed data | ✅ 33 reference catalogs + institution settings + a 15-department demo tree + 28 demo employees + permissions + system roles + demo users (`Seed/` — ordered + environment-gated) |
+| Seed data | ✅ 39 reference catalogs + institution settings + a 15-department demo tree + 28 demo employees + permissions + system roles + demo users (`Seed/` — ordered + environment-gated) |
 
 ## Change Log
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-11-30 | Buffy | Phase 4 of `plans/employee-hr-basics.md`: added `EMPLOYEE_LEAVE_TYPES` and `EMPLOYEE_LEAVES` (with `IX_EMPLOYEE_LEAVES_EMPLOYEE_START`), the `PaidLeaveOverride` column, the `DefaultAnnualPaidLeaveDays` column (default 15), `EmployeeLeaveRepository`, the `leave-types` catalog definition and `LeaveTypeSeeder`. |
+| 2026-11-30 | Buffy | Phase 3 of `plans/employee-hr-basics.md`: `EMPLOYEE_TRANSFERS` (append-only history, restrict FK to `EMPLOYEES`), `EmployeeTransferRepository`, the appointment line written by both seeders, and the `EmployeeTransfers` classification/counter. |
+| 2026-11-30 | Buffy | Phase 2 of `plans/employee-hr-basics.md`: `EMPLOYEES` gained `HireDate`, `JobTitleId`, `ContractTypeId` and `NationalId` with the filtered unique `UX_EMPLOYEES_NATIONAL_ID` and the two catalog FKs; `EmployeeRepository.ExistsByNationalIdAsync` backs the duplicate check. |
 | 2026-11-29 | Buffy | Phase 3 of `plans/institution-settings-transfer.md`: added `InstallationStateReader` (one EF count per classified business table, the superadmin account and `CENTRAL_DIWAN` discounted) and registered it as `IInstallationStateReader` in `DependencyInjection`. |
 | 2026-11-25 | Buffy | `InstitutionSettingConfiguration` maps `RequireCentralDiwanRouting` (`bit`, default true); migration `Add_Require_Central_Diwan_Routing` adds the column so existing institutions keep the mandatory hub. |
 | 2026-11-19 | Qoder | Drive Phase 1 (`plans/module-11-drive-backend.md`): added the seven Drive `DbSet`s to `DiwanDbContext` and `Configurations/DriveConfigurations.cs` (7 tables, row-version concurrency, filtered unique indexes for personal space / live sibling name / pending deletion / open session key / star, and FK cascade/restrict choices that avoid cycles); `InstitutionSettingConfiguration` maps the three Drive settings columns with defaults. |
