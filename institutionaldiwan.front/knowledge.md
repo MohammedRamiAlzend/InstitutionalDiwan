@@ -672,6 +672,14 @@ Administrators define extra fields per document type and publish them in immutab
 (draft → published → retired). A document is pinned to the version published when it was created
 and never moves to a newer one; its values are editable only while it is a draft.
 
+> **Layout export/import (SPA-only, no endpoint).** «تصدير JSON» writes the selected version as a
+> portable `diwan.document-schema` v1 file (keys, data types and every setting — never field ids or
+> document values). «استيراد JSON» replays such a file into the draft of **another** record type or
+> form through the existing writes: an existing key is reused, a missing identity is created with
+> `POST /document-types/{id}/fields`, then the settings are added or replaced in the draft. A key
+> already defined with a different data type is skipped. Code: `features/document-schema-manage`
+> (`model/transfer.ts`, `api/schemaTransfer.ts`, `ui/SchemaTransfer.tsx`).
+
 Schema administration — `LOOKUP_MANAGE`:
 - `GET`/`POST /api/document-types/{documentTypeId}/fields` — list / define a field
   (`key` lowercase letters, digits, `_`; `dataType` integer 1 Text, 2 LongText, 3 Number, 4 Date,

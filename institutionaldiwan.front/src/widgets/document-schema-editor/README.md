@@ -24,11 +24,13 @@ Administration view of one document type's field schema: version history chips a
 | --- | --- |
 | Editor | ✅ Implemented |
 | UI labels migration (ب4) | ✅ Version tabs, fields grid, constraints, form selector and toolbar resolve from the `schema.*` catalog (2026-11-18) |
+| Layout export/import | ✅ «تصدير JSON» on any version and «استيراد JSON» into the draft, wired to `features/document-schema-manage` (2026-12-01) |
 
 ## Change Log
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-12-01 | Buffy | The toolbar gained «تصدير JSON» (any selected version, disabled without a version) and «استيراد JSON» (draft only), fed with the type and form names so the import dialog names its target. |
 | 2026-11-18 | Qoder | UI labels Phase 4 (ب4): `DocumentSchemaEditor` column headers via `headerKey`, constraints/required badge/menus/caption/search/empty/aria via `t()`, the creation/department form options via `resolveLabel` (overrides subscription), and the toolbar/selector/hint/version-count text via `<Label>`/`t()`. Type/department names stay data. |
 | 2026-11-10 | Claude | Form selector (`?dept=`): edit the creation form or a department record form. |
 | 2026-11-08 | Claude | The constraints column lists the new field behavior. |

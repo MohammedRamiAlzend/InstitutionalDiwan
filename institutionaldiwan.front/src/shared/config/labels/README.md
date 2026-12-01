@@ -79,6 +79,7 @@ defaults in code means a failed or absent labels fetch never breaks the interfac
 
 | Date | Author | Change |
 | --- | --- | --- |
+| 2026-12-01 | Buffy | Added the 19 `schema.transfer.*` keys (export/import buttons and titles, the import dialog, file picker, summary, skipped-keys warning and parse errors); catalogue now 3517 keys, the 31 `drive.*` orphan warnings unchanged. |
 | 2026-12-01 | Buffy | Added `nav.group.hr` («الموارد البشرية»), the header of the new sidebar group that holds the HR items («الموظفون» and «الإجازات»); catalogue now 3498 keys, the 31 `drive.*` orphan warnings unchanged. |
 | 2026-12-01 | Buffy | Added the institution-wide leaves grid labels: the 28 `leaves.*` keys (columns, pay badges, the four filters, search placeholder and empty states) plus `nav.leaves` and `page.leaves.title`/`.description`; catalogue now 3497 keys, the 31 `drive.*` orphan warnings unchanged. |
 | 2026-11-29 | Buffy | Added the 21 `error.systemtransfer.*` messages for the institution settings transfer package (format/version, unresolved references, pristine-target and guard errors). |

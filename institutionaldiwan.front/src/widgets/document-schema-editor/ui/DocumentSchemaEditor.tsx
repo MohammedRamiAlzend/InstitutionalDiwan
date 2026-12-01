@@ -20,6 +20,8 @@ import {
   FieldSettingsDialog,
   PublishVersionDialog,
   RemoveFieldDialog,
+  SchemaExportButton,
+  SchemaImportButton,
   useCreateDraftMutation,
 } from '@/features/document-schema-manage'
 import { toArabicErrorMessage } from '@/shared/api'
@@ -196,6 +198,12 @@ export function DocumentSchemaEditor() {
 
   const fields = versionQuery.data?.fields ?? []
   const version = versionQuery.data
+  const documentTypeNameAr =
+    typesQuery.data?.find((entry) => entry.id === documentTypeId)?.descAr ?? null
+  const formLabel = departmentId
+    ? (departmentsQuery.data?.find((entry) => entry.departmentId === departmentId)?.nameAr ??
+      departmentId)
+    : resolveLabel('schema.editor.creation-form', overrides)
   const isDraft = version?.status === SCHEMA_STATUS.Draft
   const hasDraft = versionsQuery.data?.some((v) => v.status === SCHEMA_STATUS.Draft) ?? false
   const closeDialog = (open: boolean) => {
@@ -271,6 +279,14 @@ export function DocumentSchemaEditor() {
           </Button>
         </>
       )}
+      {/* Export works on any version; the import needs a draft, since published versions are frozen. */}
+      <SchemaExportButton version={version ?? null} documentTypeNameAr={documentTypeNameAr} />
+      <SchemaImportButton
+        version={isDraft ? (version ?? null) : null}
+        documentTypeNameAr={documentTypeNameAr}
+        formLabel={formLabel}
+        definedFields={definedFieldsQuery.data ?? []}
+      />
     </div>
   )
 
